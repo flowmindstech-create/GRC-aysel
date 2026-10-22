@@ -8,6 +8,20 @@ const geistSans = Geist({ variable: '--font-geist-sans', subsets: ['latin'] })
 const geistMono = Geist_Mono({ variable: '--font-geist-mono', subsets: ['latin'] })
 
 export const metadata: Metadata = {
+  // Link önizləməsi (opengraph-image.png, twitter-image.png) tam URL tələb edir
+  metadataBase: new URL('https://grcell.com'),
+  openGraph: {
+    type: 'website',
+    siteName: 'GRCell',
+    title: 'GRCell — Integrated Risk Management',
+    description: 'Risk, incident, compliance, audit and vendor risk management in one platform.',
+    url: 'https://grcell.com',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'GRCell — Integrated Risk Management',
+    description: 'Risk, incident, compliance, audit and vendor risk management in one platform.',
+  },
   title: {
     template: '%s | GRCell IRM',
     default: 'GRCell — Integrated Risk Management',

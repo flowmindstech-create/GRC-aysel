@@ -6,7 +6,7 @@ import { cn } from '@/lib/utils'
 import {
   LayoutDashboard, ShieldAlert, AlertTriangle, ClipboardCheck,
   Search, Users, Settings, ChevronLeft, ChevronRight,
-  Shield, GitBranch, FileSearch, Activity,
+  GitBranch, FileSearch, Activity,
   BookOpen, Network, ScrollText, LogOut,
   Target, Landmark, FlaskConical, Megaphone, Workflow, History, FileText,
 } from 'lucide-react'
@@ -15,6 +15,7 @@ import { getCurrentProfile, db } from '@/lib/db'
 import type { UserProfile, UserRole } from '@/types'
 import { atLeast, ROLE_LABEL } from '@/lib/permissions'
 import { visibleOpenIncidents } from '@/lib/visibility'
+import { BrandMark } from '@/components/shared/BrandLogo'
 
 const navGroups = [
   {
@@ -139,15 +140,7 @@ export function Sidebar({ onMobileClose }: SidebarProps) {
         className="flex items-center gap-3 px-4 py-5 border-b transition-colors hover:bg-black/[0.03]"
         style={{ borderColor: 'var(--border)' }}
       >
-        <div
-          className="flex items-center justify-center w-9 h-9 rounded-xl shrink-0"
-          style={{
-            background: 'linear-gradient(135deg, var(--brand-500) 0%, var(--brand-700) 100%)',
-            boxShadow: '0 4px 10px rgba(21,39,68,0.20)',
-          }}
-        >
-          <Shield className="w-4 h-4 text-white" />
-        </div>
+        <BrandMark size={36} className="shrink-0" />
         {!collapsed && (
           <div>
             <p className="text-sm font-bold leading-none tracking-tight" style={{ color: 'var(--foreground)' }}>

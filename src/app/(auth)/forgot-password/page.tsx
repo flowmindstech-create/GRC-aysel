@@ -5,7 +5,8 @@ import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { motion } from 'framer-motion'
-import { Shield, Mail, ArrowRight, ArrowLeft, CheckCircle2, RefreshCw } from 'lucide-react'
+import { Mail, ArrowRight, ArrowLeft, CheckCircle2, RefreshCw } from 'lucide-react'
+import { BrandMark } from '@/components/shared/BrandLogo'
 import { useState, useEffect } from 'react'
 
 const RESEND_COOLDOWN_SECONDS = 30
@@ -76,12 +77,12 @@ export default function ForgotPasswordPage() {
       <div className="hidden lg:flex flex-col justify-between w-1/2 p-12"
         style={{ background: 'linear-gradient(135deg, #0f0c29, #302b63, #24243e)' }}>
         <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-xl bg-sky-500 flex items-center justify-center">
-            <Shield className="w-5 h-5 text-white" />
+          <div className="w-11 h-11 rounded-xl bg-white flex items-center justify-center shrink-0">
+            <BrandMark size={30} />
           </div>
           <div>
             <p className="font-bold text-white text-lg leading-none">GRCell</p>
-            <p className="text-xs text-sky-400">IRM Platform</p>
+            <p className="text-xs text-teal-300">Integrated Risk Management</p>
           </div>
         </div>
         <div>
@@ -103,9 +104,7 @@ export default function ForgotPasswordPage() {
           initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.5 }}
           className="w-full max-w-md">
           <div className="flex items-center gap-2 mb-8 lg:hidden">
-            <div className="w-8 h-8 rounded-lg bg-sky-500 flex items-center justify-center">
-              <Shield className="w-4 h-4 text-white" />
-            </div>
+            <BrandMark size={34} />
             <span className="font-bold text-lg" style={{ color: 'var(--foreground)' }}>GRCell</span>
           </div>
 

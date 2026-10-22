@@ -1,6 +1,7 @@
 import Link from 'next/link'
-import { Shield, Zap, ShieldAlert, AlertTriangle, ClipboardCheck, Search, Users, ArrowRight, CheckCircle2, Star } from 'lucide-react'
+import { Zap, ShieldAlert, AlertTriangle, ClipboardCheck, Search, Users, ArrowRight, CheckCircle2, Star } from 'lucide-react'
 import type { Metadata } from 'next'
+import { BrandLogo, BrandMark } from '@/components/shared/BrandLogo'
 
 export const metadata: Metadata = {
   title: 'GRCell — Risk Management for SMEs',
@@ -27,12 +28,9 @@ export default function LandingPage() {
       {/* Navbar */}
       <nav className="flex items-center justify-between px-8 py-4 border-b sticky top-0 z-50 backdrop-blur-md"
         style={{ background: 'var(--card)', borderColor: 'var(--border)' }}>
-        <div className="flex items-center gap-2">
-          <div className="w-8 h-8 rounded-lg bg-sky-500 flex items-center justify-center">
-            <Shield className="w-4 h-4 text-white" />
-          </div>
-          <span className="font-black text-lg" style={{ color: 'var(--foreground)' }}>GRCell</span>
-        </div>
+        <Link href="/" aria-label="GRCell — home">
+          <BrandLogo height={52} />
+        </Link>
         <div className="hidden md:flex items-center gap-6 text-sm font-medium" style={{ color: 'var(--muted-fg)' }}>
           <a href="#features" className="hover:text-sky-500 transition-colors">Features</a>
           <a href="#pricing" className="hover:text-sky-500 transition-colors">Pricing</a>
@@ -194,9 +192,7 @@ export default function LandingPage() {
       {/* Footer */}
       <footer className="border-t px-8 py-8 text-center text-sm" style={{ borderColor: 'var(--border)', color: 'var(--muted-fg)' }}>
         <div className="flex items-center justify-center gap-2 mb-4">
-          <div className="w-6 h-6 rounded-lg bg-sky-500 flex items-center justify-center">
-            <Shield className="w-3 h-3 text-white" />
-          </div>
+          <BrandMark size={28} />
           <span className="font-bold" style={{ color: 'var(--foreground)' }}>GRCell</span>
         </div>
         <div className="flex items-center justify-center gap-4 flex-wrap">
