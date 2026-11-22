@@ -185,7 +185,7 @@ export function ControlChecklist({ embedded = false }: { embedded?: boolean } = 
         <div className="hidden md:grid grid-cols-12 gap-3 px-5 py-2.5 border-b text-[10px] font-semibold uppercase tracking-wide"
           style={{ borderColor: 'var(--border)', background: 'var(--muted)', color: 'var(--muted-fg)' }}>
           <div className="col-span-4">Code / Control name</div>
-          <div className="col-span-2">Son yoxlama</div>
+          <div className="col-span-2">Last tested</div>
           <div className="col-span-2">Next check</div>
           <div className="col-span-2">Effektivlik</div>
           <div className="col-span-1">Status</div>

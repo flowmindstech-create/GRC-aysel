@@ -1,11 +1,12 @@
 import type { Metadata } from 'next'
-import { Geist, Geist_Mono } from 'next/font/google'
+import { IBM_Plex_Sans, IBM_Plex_Mono } from 'next/font/google'
 import { ThemeProvider } from '@/components/layout/ThemeProvider'
 import { Toaster } from 'sonner'
 import './globals.css'
 
-const geistSans = Geist({ variable: '--font-geist-sans', subsets: ['latin'] })
-const geistMono = Geist_Mono({ variable: '--font-geist-mono', subsets: ['latin'] })
+// IBM Plex — sober, document-like; CSS var names kept so existing references keep working
+const geistSans = IBM_Plex_Sans({ variable: '--font-geist-sans', subsets: ['latin', 'latin-ext'], weight: ['400', '500', '600', '700'] })
+const geistMono = IBM_Plex_Mono({ variable: '--font-geist-mono', subsets: ['latin', 'latin-ext'], weight: ['400', '500', '600'] })
 
 export const metadata: Metadata = {
   // Link önizləməsi (opengraph-image.png, twitter-image.png) tam URL tələb edir

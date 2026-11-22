@@ -8,7 +8,7 @@ import { db, getCurrentProfile } from '@/lib/db'
 import { visibleOpenIncidents } from '@/lib/visibility'
 
 const ITEMS = [
-  { href: '/dashboard',           label: 'Ana',        icon: LayoutDashboard },
+  { href: '/dashboard',           label: 'Home',       icon: LayoutDashboard },
   { href: '/risks',               label: 'Risks',    icon: ShieldAlert },
   { href: '/compliance-workflow', label: 'Compliance', icon: ScrollText },
   { href: '/incidents',           label: 'Incident',   icon: AlertTriangle, badge: true },

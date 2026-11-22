@@ -52,7 +52,7 @@ function Section({ section }: { section: ReportSection }) {
       {hasTable && (
         rows.length === 0 ? (
           <p className="text-xs px-4 py-6 text-center" style={{ color: 'var(--muted-fg)', border: '1px solid var(--border)' }}>
-            {section.empty ?? 'Məlumat yoxdur'}
+            {section.empty ?? 'No data'}
           </p>
         ) : (
           <div className="overflow-x-auto" style={{ border: '1px solid var(--border)' }}>
@@ -102,7 +102,7 @@ export function ReportsClient() {
       setReport(await def.build())
     } catch (err) {
       console.error('Report build failed:', err)
-      toast.error('Hesabat qurulmadı')
+      toast.error('Report could not be generated')
     } finally {
       setBusy(null)
     }
@@ -154,7 +154,7 @@ export function ReportsClient() {
             <h2 className="text-xl font-black" style={{ color: 'var(--foreground)' }}>{report.title}</h2>
             <p className="text-sm mt-1" style={{ color: 'var(--muted-fg)' }}>{report.subtitle}</p>
             <p className="text-[11px] mt-2 font-mono" style={{ color: 'var(--muted-fg)' }}>
-              Hazırlandı: {new Date(report.generatedAt).toLocaleString('az-AZ')}
+              Generated: {new Date(report.generatedAt).toLocaleString('en-GB')}
             </p>
           </header>
           {report.sections.map(s => <Section key={s.title} section={s} />)}

@@ -136,7 +136,7 @@ export function VendorTable() {
             style={active ? { boxShadow: '0 0 0 2px rgba(220,38,38,0.5)' } : undefined}>
             <p className={cn('text-2xl font-black', s.color)}>{s.value}</p>
             <p className="text-xs mt-1" style={{ color: 'var(--muted-fg)' }}>{s.label}</p>
-            {active && <p className="text-[10px] mt-1 font-semibold text-red-500">● Filtr aktiv</p>}
+            {active && <p className="text-[10px] mt-1 font-semibold text-red-500">● Filter active</p>}
           </button>
           )
         })}

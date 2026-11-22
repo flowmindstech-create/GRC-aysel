@@ -2,109 +2,83 @@
 
 import { motion } from 'framer-motion'
 import { useRouter } from 'next/navigation'
-import type { DashboardStats } from '@/types'
+import type { Risk, RiskLevel } from '@/types'
 import { cn } from '@/lib/utils'
 import { calculateInherentLevel } from '@/lib/rcsa'
+import { countHeatmap } from '@/lib/heatmap'
 
 interface RiskHeatmapProps {
-  stats: DashboardStats
+  risks: Risk[]
 }
 
-type Cell = { likelihood: number; impact: number; count: number }
+// One source for cell + legend colours so they cannot drift apart.
+const LEVEL_STYLES: { level: RiskLevel; label: string; cell: string; dot: string }[] = [
+  { level: 'minimal',  label: 'Minimal',  cell: 'bg-risk-minimal text-white',     dot: 'bg-risk-minimal' },
+  { level: 'low',      label: 'Low',      cell: 'bg-risk-low text-white',         dot: 'bg-risk-low' },
+  { level: 'medium',   label: 'Medium',   cell: 'bg-risk-medium text-slate-900',  dot: 'bg-risk-medium' },
+  { level: 'high',     label: 'High',     cell: 'bg-risk-high text-white',        dot: 'bg-risk-high' },
+  { level: 'critical', label: 'Critical', cell: 'bg-risk-critical text-white',    dot: 'bg-risk-critical' },
+]
 
-// Build 5x5 heatmap from risk_by_level distribution (approximated)
-function buildHeatmapData(): Cell[] {
-  const cells: Cell[] = []
-  for (let impact = 5; impact >= 1; impact--) {
-    for (let likelihood = 1; likelihood <= 5; likelihood++) {
-      // Distribute sample risks into approximate cells
-      const count =
-        (likelihood === 4 && impact === 5) ? 1 :  // critical
-        (likelihood === 5 && impact === 5) ? 1 :  // critical
-        (likelihood === 3 && impact === 4) ? 1 :  // high
-        (likelihood === 4 && impact === 4) ? 1 :  // high
-        (likelihood === 3 && impact === 3) ? 1 :  // medium
-        (likelihood === 2 && impact === 3) ? 1 :  // medium
-        (likelihood === 2 && impact === 2) ? 1 :  // low
-        0
-      cells.push({ likelihood, impact, count })
-    }
-  }
-  return cells
-}
+const AXIS = [1, 2, 3, 4, 5]
 
-function getCellColor(likelihood: number, impact: number) {
-  const level = calculateInherentLevel(likelihood, impact)
-  switch (level) {
-    case 'critical': return 'bg-red-500 text-white'
-    case 'high':     return 'bg-orange-500 text-white'
-    case 'medium':   return 'bg-yellow-400 text-slate-800'
-    case 'low':      return 'bg-green-400 text-slate-800'
-    case 'minimal':  return 'bg-emerald-400 text-slate-800'
-    default:         return 'bg-green-400 text-slate-800'
-  }
-}
-
-function getCellOpacity(count: number) {
-  if (count === 0) return 'opacity-20'
-  return 'opacity-100'
-}
-
-const AXIS_LABELS = ['1', '2', '3', '4', '5']
-
-export function RiskHeatmap({ stats }: RiskHeatmapProps) {
-  const cells = buildHeatmapData()
+export function RiskHeatmap({ risks }: RiskHeatmapProps) {
   const router = useRouter()
+  const { cells, plotted, unrated } = countHeatmap(risks)
+  const rows = [...AXIS].reverse() // impact 5 at the top
 
   return (
     <div className="card p-5">
       <div className="flex flex-wrap items-start justify-between gap-2 mb-5">
         <div>
           <h3 className="text-sm font-semibold" style={{ color: 'var(--foreground)' }}>Risk Heatmap</h3>
-          <p className="text-xs mt-0.5" style={{ color: 'var(--muted-fg)' }}>Likelihood × Impact matrix</p>
+          <p className="text-xs mt-0.5" style={{ color: 'var(--muted-fg)' }}>
+            Open risks · inherent rating · {plotted} plotted{unrated > 0 ? ` (${unrated} unrated)` : ''}
+          </p>
         </div>
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[10px]" style={{ color: 'var(--muted-fg)' }}>
-          <span className="flex items-center gap-1"><span className="w-2 h-2 rounded bg-emerald-400" />Minimal</span>
-          <span className="flex items-center gap-1"><span className="w-2 h-2 rounded bg-green-400" />Low</span>
-          <span className="flex items-center gap-1"><span className="w-2 h-2 rounded bg-yellow-400" />Medium</span>
-          <span className="flex items-center gap-1"><span className="w-2 h-2 rounded bg-orange-500" />High</span>
-          <span className="flex items-center gap-1"><span className="w-2 h-2 rounded bg-red-500" />Critical</span>
+          {LEVEL_STYLES.map(s => (
+            <span key={s.level} className="flex items-center gap-1"><span className={cn('w-2 h-2 rounded', s.dot)} />{s.label}</span>
+          ))}
         </div>
       </div>
 
       <div className="flex gap-2">
-        {/* Y-axis label */}
         <div className="flex items-center">
-          <span className="text-[10px] -rotate-90 whitespace-nowrap" style={{ color: 'var(--muted-fg)' }}>
-            Impact →
-          </span>
+          <span className="text-[10px] -rotate-90 whitespace-nowrap" style={{ color: 'var(--muted-fg)' }}>Impact →</span>
         </div>
-        {/* Grid */}
         <div className="flex-1">
-          <div className="grid grid-cols-5 gap-1.5">
-            {cells.map((cell, i) => (
-              <motion.div
-                key={i}
-                initial={{ opacity: 0, scale: 0.8 }}
-                animate={{ opacity: cell.count > 0 ? 1 : 0.2, scale: 1 }}
-                transition={{ delay: i * 0.015, duration: 0.3 }}
-                onClick={cell.count > 0 ? () => router.push('/risks') : undefined}
-                role={cell.count > 0 ? 'button' : undefined}
-                className={cn(
-                  'aspect-square rounded-md flex items-center justify-center text-xs font-bold transition-transform hover:scale-110',
-                  cell.count > 0 ? 'cursor-pointer' : 'cursor-default',
-                  getCellColor(cell.likelihood, cell.impact),
-                  getCellOpacity(cell.count)
-                )}
-                title={cell.count > 0 ? `L:${cell.likelihood} × I:${cell.impact} — ${cell.count} risk · klik → Risk Register` : `L:${cell.likelihood} × I:${cell.impact} — empty`}
-              >
-                {cell.count > 0 ? cell.count : ''}
-              </motion.div>
-            ))}
+          <div className="grid grid-cols-5 gap-px overflow-hidden rounded-[var(--radius)] border" style={{ background: 'var(--border)', borderColor: 'var(--border)' }}>
+            {rows.flatMap(impact => AXIS.map(likelihood => {
+              const count = cells.get(`${likelihood}-${impact}`) ?? 0
+              const level = calculateInherentLevel(likelihood, impact)
+              const style = LEVEL_STYLES.find(s => s.level === level)
+              const i = (5 - impact) * 5 + likelihood
+              return (
+                <motion.div
+                  key={`${likelihood}-${impact}`}
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  transition={{ delay: i * 0.01, duration: 0.2 }}
+                  onClick={count > 0 ? () => router.push('/risks') : undefined}
+                  role={count > 0 ? 'button' : undefined}
+                  className={cn(
+                    'h-11 flex items-center justify-center text-sm font-semibold tabular-nums',
+                    count > 0
+                      ? cn('cursor-pointer transition-opacity hover:opacity-85', style?.cell)
+                      : 'cursor-default'
+                  )}
+                  // empty cells: opaque faint zone tint so the matrix stays readable
+                  style={count > 0 ? undefined : { background: `color-mix(in srgb, var(--risk-${level}) 9%, var(--card))` }}
+                  title={`L${likelihood} × I${impact} · ${style?.label ?? level} — ${count} risk${count === 1 ? '' : 's'}${count > 0 ? ' · open Risk Register' : ''}`}
+                >
+                  {count > 0 ? count : ''}
+                </motion.div>
+              )
+            }))}
           </div>
-          {/* X-axis */}
-          <div className="grid grid-cols-5 gap-1.5 mt-1.5">
-            {AXIS_LABELS.map(l => (
+          <div className="grid grid-cols-5 mt-1.5">
+            {AXIS.map(l => (
               <div key={l} className="text-center text-[10px]" style={{ color: 'var(--muted-fg)' }}>{l}</div>
             ))}
           </div>
@@ -114,4 +88,3 @@ export function RiskHeatmap({ stats }: RiskHeatmapProps) {
     </div>
   )
 }
-

@@ -121,9 +121,10 @@ export default function LoginPage() {
 
         <div className="grid grid-cols-3 gap-4">
           {[
-            { value: '10K+', label: 'Risks Managed' },
-            { value: '98%', label: 'Uptime SLA' },
-            { value: 'ISO 27001', label: 'Certified' },
+            // Only verifiable product facts here — no invented stats or certifications.
+            { value: '5×5', label: 'Likelihood × impact scoring' },
+            { value: 'RBAC', label: 'Role-based access' },
+            { value: 'Full', label: 'Audit trail' },
           ].map(s => (
             <div key={s.label} className="p-4 rounded-2xl" style={{ background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.08)' }}>
               <p className="text-xl font-black text-white">{s.value}</p>

@@ -2,7 +2,12 @@
 
 /* ── Design Tokens ─────────────────────────────────────────────────────────── */
 :root {
-  --radius: 0.9rem;
+  --radius: 0.375rem;
+
+  /* The single action colour — every sky-* utility is remapped to it below */
+  --primary:       #152744;
+  --primary-hover: #0f1d34;
+  --primary-fg:    #ffffff;
 
   /* Brand — deep navy is the primary/action colour (GRC Sentinel light theme) */
   --brand-50:  #eaeef7; /* light lavender tint — active nav / hover */
@@ -18,24 +23,26 @@
   --accent-emerald:#10b981; /* Proton — canlı puls, pozitiv vurğu */
 
   /* Semantic (Airy Light — soft lavender canvas, white surfaces) */
-  --background:   #eef0f8; /* Soft cool lavender-gray page canvas */
-  --foreground:   #1e293b; /* Dark slate/navy text */
-  --card:         #ffffff; /* White surfaces */
-  --card-border:  #e4e7f1; /* Light cool border */
-  --muted:        #f1f3fa; /* Very light fill — inputs, chips */
-  --muted-fg:     #64748b; /* Muted slate — labels, secondary text */
-  --border:       #e4e7f1;
-  --input:        #f1f3fa;
+  --background:   #f5f6f8; /* Neutral canvas */
+  --foreground:   #0f172a;
+  --card:         #ffffff;
+  --card-border:  #e3e6eb;
+  --muted:        #f1f3f6; /* Fills — inputs, chips, row hover */
+  --muted-fg:     #5b6475; /* ~5.9:1 on white */
+  --border:       #e3e6eb;
+  --border-strong:#cfd4dc; /* Inputs, table header rule */
+  --input:        #f1f3f6;
   --ring:         #152744;
-  --sidebar-bg:   #e9ebf6; /* Soft lavender sidebar panel */
-  --sidebar-fg:   #64748b;
+  --sidebar-bg:   #ffffff;
+  --sidebar-fg:   #5b6475;
   --sidebar-active:#152744;
 
-  /* Professional Alert Palette (Corporate, Non-Neon) */
-  --risk-critical: #dc2626;
-  --risk-high:     #ea580c;
-  --risk-medium:   #d97706;
-  --risk-low:      #0d9488;
+  /* Risk levels — fill + readable text-on-tint */
+  --risk-critical: #dc2626;  --risk-critical-fg: #b91c1c;
+  --risk-high:     #ea580c;  --risk-high-fg:     #c2410c;
+  --risk-medium:   #d97706;  --risk-medium-fg:   #a16207;
+  --risk-low:      #0d9488;  --risk-low-fg:      #0f766e;
+  --risk-minimal:  #7b8794;  --risk-minimal-fg:  #475569;
 
   /* Status Colors */
   --status-open:        #dc2626;
@@ -45,16 +52,28 @@
 }
 
 .dark {
-  --background:   #080e1a;
-  --foreground:   #f0f5ff;
-  --card:         #121e36;
-  --card-border:  #1f3050;
-  --muted:        #162237;
-  --muted-fg:     #8da2c0;
-  --border:       #1f3050;
-  --input:        #1f3050;
-  --sidebar-bg:   #060910;
-  --sidebar-fg:   #8da2c0;
+  --background:   #0b0f17;
+  --foreground:   #e6eaf2;
+  --card:         #121826;
+  --card-border:  #232b3a;
+  --muted:        #182031;
+  --muted-fg:     #94a0b4;
+  --border:       #232b3a;
+  --border-strong:#2e384a;
+  --input:        #232b3a;
+  --sidebar-bg:   #0e131d;
+  --sidebar-fg:   #94a0b4;
+  --primary:       #3b6ee0; /* navy would vanish on dark */
+  --primary-hover: #5584ea;
+  --ring:          #5584ea;
+  --brand-50:  #1a2540;
+  --brand-100: #1e2b4a;
+  --brand-200: #26365c;
+  --risk-critical-fg: #f87171;
+  --risk-high-fg:     #fb923c;
+  --risk-medium-fg:   #fbbf24;
+  --risk-low-fg:      #2dd4bf;
+  --risk-minimal-fg:  #94a3b8;
 }
 
 @theme inline {
@@ -84,6 +103,32 @@
   --color-emerald-600: var(--risk-low);
   --color-emerald-500: var(--risk-low);
   --color-emerald-400: var(--risk-low);
+
+  /* Risk level utilities: bg-risk-high, text-risk-high-fg, bg-risk-low/12 … */
+  --color-risk-critical: var(--risk-critical);  --color-risk-critical-fg: var(--risk-critical-fg);
+  --color-risk-high:     var(--risk-high);      --color-risk-high-fg:     var(--risk-high-fg);
+  --color-risk-medium:   var(--risk-medium);    --color-risk-medium-fg:   var(--risk-medium-fg);
+  --color-risk-low:      var(--risk-low);       --color-risk-low-fg:      var(--risk-low-fg);
+  --color-risk-minimal:  var(--risk-minimal);   --color-risk-minimal-fg:  var(--risk-minimal-fg);
+  --color-border-strong: var(--border-strong);
+
+  /* One action colour: sky-* (127 uses) now resolves to the navy primary */
+  --color-sky-50:  var(--brand-50);
+  --color-sky-100: var(--brand-50);
+  --color-sky-200: var(--brand-100);
+  /* 300/400 stay LIGHT: they are used as text on dark panels (login hero, dark diagrams) */
+  --color-sky-300: #9bb8f5;
+  --color-sky-400: #6f9bf0;
+  --color-sky-500: var(--primary);
+  --color-sky-600: var(--primary);
+  --color-sky-700: var(--primary-hover);
+
+  /* Tighter radius scale */
+  --radius-md:  4px;
+  --radius-lg:  5px;
+  --radius-xl:  6px;
+  --radius-2xl: 6px;
+  --radius-3xl: 8px;
 
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
@@ -146,30 +191,37 @@ body {
   }
 }
 
-/* ── Mesh gradient fon (Proton) — künclərdə incə emerald/teal işartısı ─────── */
-.mesh-gradient {
-  background-image:
-    radial-gradient(600px 400px at 100% 0%,   rgba(16,185,129,0.05), transparent 60%),
-    radial-gradient(500px 350px at 0%   100%, rgba(15,118,110,0.05), transparent 60%);
-}
+/* .mesh-gradient class is kept (mobile padding rule above hooks into it); the glow background was removed. */
 
-/* ── Card ──────────────────────────────────────────────────────────────────── */
+/* ── Card — flat; no hover lift, since most cards are not clickable ────────── */
 .card {
   background: var(--card);
   border: 1px solid var(--card-border);
   border-radius: var(--radius);
-  box-shadow: 0 1px 2px rgba(16,24,40,0.04), 0 1px 3px rgba(16,24,40,0.06);
+  box-shadow: none; /* hairline borders, no floating cards */
   position: relative;
-  transition: box-shadow 0.25s ease, border-color 0.25s ease;
 }
 
-.card:hover {
-  box-shadow: 0 8px 24px rgba(21,39,68,0.08), 0 2px 6px rgba(21,39,68,0.06);
-  border-color: rgba(21,39,68,0.16);
+/* ── No shouting micro-labels: the UPPERCASE + wide-tracking pattern (174 uses) reads as template UI.
+   Unlayered, so it beats the Tailwind utilities; data written in caps stays caps. */
+.uppercase { text-transform: none; letter-spacing: 0; }
+
+/* ── Tables — base rhythm; per-table utilities still win ───────────────────── */
+@layer base {
+  thead th {
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--muted-fg);
+    background: var(--muted);
+    border-bottom: 1px solid var(--border-strong);
+  }
+  tbody td { font-variant-numeric: tabular-nums; }
+  tbody tr { transition: background-color 0.12s ease; }
+  tbody tr:hover { background: var(--muted); }
 }
 
 /* ── Focus ring ────────────────────────────────────────────────────────────── */
-[data-focus-visible] {
+[data-focus-visible], :focus-visible {
   outline: 2px solid var(--ring);
   outline-offset: 2px;
 }

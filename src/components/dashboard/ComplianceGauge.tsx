@@ -4,57 +4,36 @@ import { motion } from 'framer-motion'
 
 interface Props { score: number }
 
+// Per-framework figures used to be hardcoded (72/58/81) — removed until real per-framework data exists.
 export function ComplianceGauge({ score }: Props) {
-  const circumference = 2 * Math.PI * 45
-  const offset = circumference - (score / 100) * circumference
-
-  const color = score >= 80 ? '#22c55e' : score >= 60 ? '#eab308' : '#ef4444'
+  const pct = Math.max(0, Math.min(100, Math.round(score)))
+  const tone = pct >= 80 ? 'low' : pct >= 60 ? 'medium' : 'critical'
+  const verdict = pct >= 80 ? 'On track' : pct >= 60 ? 'Needs attention' : 'Below target'
 
   return (
-    <div className="card p-5 flex flex-col items-center">
-      <h3 className="text-sm font-semibold mb-4 self-start" style={{ color: 'var(--foreground)' }}>
-        Compliance Score
-      </h3>
-      <div className="relative w-32 h-32">
-        <svg className="w-full h-full -rotate-90" viewBox="0 0 100 100">
-          <circle cx="50" cy="50" r="45" fill="none" stroke="var(--border)" strokeWidth="8" />
-          <motion.circle
-            cx="50" cy="50" r="45" fill="none"
-            stroke={color} strokeWidth="8"
-            strokeLinecap="round"
-            strokeDasharray={circumference}
-            initial={{ strokeDashoffset: circumference }}
-            animate={{ strokeDashoffset: offset }}
-            transition={{ duration: 1.5, ease: 'easeOut' }}
-          />
-        </svg>
-        <div className="absolute inset-0 flex flex-col items-center justify-center">
-          <motion.span
-            className="text-3xl font-bold"
-            style={{ color }}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.5 }}
-          >
-            {score}%
-          </motion.span>
-          <span className="text-[10px]" style={{ color: 'var(--muted-fg)' }}>overall</span>
-        </div>
+    <div className="card p-5">
+      <h3 className="text-sm font-semibold" style={{ color: 'var(--foreground)' }}>Compliance score</h3>
+      <p className="text-xs mt-0.5" style={{ color: 'var(--muted-fg)' }}>Controls passing their last test (N/A excluded)</p>
+
+      <div className="flex items-baseline gap-3 mt-6">
+        <span className="text-5xl font-semibold tracking-tight tabular-nums" style={{ color: 'var(--foreground)' }}>{pct}%</span>
+        <span className="text-sm font-medium" style={{ color: `var(--risk-${tone}-fg)` }}>{verdict}</span>
       </div>
 
-      <div className="w-full mt-4 grid grid-cols-3 gap-2 text-center">
-        {[
-          { label: 'ISO 27001', value: 72 },
-          { label: 'SOC 2', value: 58 },
-          { label: 'GDPR', value: 81 },
-        ].map(({ label, value }) => (
-          <div key={label} className="p-2 rounded-lg" style={{ background: 'var(--muted)' }}>
-            <p className="text-xs font-bold" style={{ color: 'var(--foreground)' }}>{value}%</p>
-            <p className="text-[10px]" style={{ color: 'var(--muted-fg)' }}>{label}</p>
-          </div>
-        ))}
+      <div className="relative h-2 mt-4 rounded-full overflow-hidden" style={{ background: 'var(--muted)' }}>
+        <motion.div
+          className="absolute inset-y-0 left-0 rounded-full"
+          style={{ background: `var(--risk-${tone})` }}
+          initial={{ width: 0 }}
+          animate={{ width: `${pct}%` }}
+          transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+        />
+        {/* 80% = the existing "on track" threshold */}
+        <span className="absolute inset-y-0 w-px" style={{ left: '80%', background: 'var(--foreground)', opacity: 0.35 }} />
+      </div>
+      <div className="flex justify-between text-[11px] mt-1.5 tabular-nums" style={{ color: 'var(--muted-fg)' }}>
+        <span>0%</span><span>80% on track</span><span>100%</span>
       </div>
     </div>
   )
 }
-

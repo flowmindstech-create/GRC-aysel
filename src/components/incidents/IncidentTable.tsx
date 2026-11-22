@@ -94,7 +94,7 @@ export function IncidentTable() {
         subtitle={`${filtered.length} incidents`}
         actions={
           <button onClick={() => setShowForm(true)}
-            className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold text-white bg-orange-600 hover:bg-orange-700 transition-colors shadow-lg shadow-orange-600/20 cursor-pointer">
+            className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold text-white bg-sky-500 hover:bg-sky-700 transition-colors cursor-pointer">
             <Plus className="w-4 h-4" /> Report Incident
           </button>
         }
@@ -113,7 +113,7 @@ export function IncidentTable() {
           {severities.map(s => (
             <button key={s} onClick={() => setSeverity(s)}
               className={cn('px-3 py-1.5 rounded-lg text-xs font-medium capitalize transition-all cursor-pointer', {
-                'bg-orange-600 text-white': severity === s,
+                'bg-sky-500 text-white': severity === s,
                 'hover:bg-black/5 dark:hover:bg-white/5': severity !== s,
               })}
               style={{ color: severity === s ? 'white' : 'var(--muted-fg)' }}>{s}</button>

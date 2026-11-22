@@ -32,7 +32,7 @@ const EXPORT_COLUMNS: ExportColumn<Control>[] = [
   { key: 'control_type', label: 'Type', value: c => c.control_type ?? '' },
   { key: 'execution_frequency', label: 'Frequency', value: c => c.execution_frequency ?? '' },
   { key: 'owner_dept', label: 'Owner / Department', value: c => c.owner_dept ?? '' },
-  { key: 'last_tested_at', label: 'Son yoxlama', value: c => c.last_tested_at ? new Date(c.last_tested_at).toLocaleDateString('az-AZ') : '' },
+  { key: 'last_tested_at', label: 'Last tested', value: c => c.last_tested_at ? new Date(c.last_tested_at).toLocaleDateString('en-GB') : '' },
   { key: 'effectiveness', label: 'Effectiveness', value: c => EFF_LABEL(c.effectiveness_rating) },
   { key: 'effectiveness_score', label: 'Last efficiency rate', value: c => c.effectiveness_score != null ? Number(c.effectiveness_score).toFixed(2) : '' },
   { key: 'design_score', label: 'Design score', value: c => c.design_score != null ? Number(c.design_score).toFixed(2) : '' },
@@ -113,8 +113,8 @@ export function ControlsClient() {
         id: crypto.randomUUID(), org_id: '',
         // Bu mətn insidentin özünə yazılır, yəni məzmundur — interfeys İngiliscə
         // qalsa da, reyestrə düşən qeyd Azərbaycan dilində olmalıdır.
-        title: `Nəzarətin işləməməsi: ${simCtrl.control_id}`,
-        description: `${simCtrl.title} nəzarəti işləməyib.${broken ? ` Pozulan öhdəliklər: ${broken}.` : ''}`,
+        title: `Control failure: ${simCtrl.control_id}`,
+        description: `Control "${simCtrl.title}" failed.${broken ? ` Affected obligations: ${broken}.` : ''}`,
         severity: 'high', status: 'open', workflow_stage: 'intake',
         incident_category: 'Nəzarətin işləməməsi', control_id: simCtrl.id,
         compliance_obligation_id: brokenObligations[0]?.id,
@@ -151,7 +151,7 @@ export function ControlsClient() {
           { key: 'all',        label: 'All Controls',           value: stats.total,      rgb: '14,165,233' },
           { key: 'preventive', label: 'Preventive',      value: stats.preventive, rgb: '59,130,246' },
           { key: 'detective',  label: 'Detective',    value: stats.detective,  rgb: '234,179,8' },
-          { key: 'failures',   label: 'Effektiv olmayanlar (Ineffective)', value: stats.failures,  rgb: '225,29,72' },
+          { key: 'failures',   label: 'Ineffective', value: stats.failures,  rgb: '225,29,72' },
         ] as const).map((s, i) => {
           const active = statFilter === s.key
           return (
@@ -162,7 +162,7 @@ export function ControlsClient() {
               <div className="absolute top-0 left-0 right-0 h-px" style={{ background: `linear-gradient(90deg,transparent,rgba(${s.rgb},0.7),transparent)` }} />
               <p className="text-2xl font-bold tracking-tight" style={{ color: `rgb(${s.rgb})` }}>{s.value}</p>
               <p className="text-xs mt-0.5" style={{ color: 'var(--muted-fg)' }}>{s.label}</p>
-              {active && s.key !== 'all' && <p className="text-[10px] mt-1 font-semibold" style={{ color: `rgb(${s.rgb})` }}>● Filtr aktiv</p>}
+              {active && s.key !== 'all' && <p className="text-[10px] mt-1 font-semibold" style={{ color: `rgb(${s.rgb})` }}>● Filter active</p>}
             </motion.button>
           )
         })}
@@ -199,7 +199,7 @@ export function ControlsClient() {
       {/* Table */}
       <div className="card overflow-hidden"><div className="overflow-x-auto"><table className="w-full">
         <thead><tr style={{ borderBottom: '1px solid var(--border)', background: 'var(--muted)' }}>
-          {['Code', 'Control Name', 'Type', 'Method / Frequency', 'Owner / Department', 'Son yoxlama', 'Last efficiency rate', 'Status', 'Simulator', ''].map(h => (
+          {['Code', 'Control Name', 'Type', 'Method / Frequency', 'Owner / Department', 'Last tested', 'Last efficiency rate', 'Status', 'Simulator', ''].map(h => (
             <th key={h} className="text-left px-3 py-3 text-[11px] font-semibold uppercase tracking-wide whitespace-nowrap" style={{ color: 'var(--muted-fg)' }}>{h}</th>))}
         </tr></thead>
         <tbody>
@@ -254,9 +254,9 @@ export function ControlsClient() {
               </td>
               <td className="px-3 py-3.5">
                 <button onClick={() => setSimCtrl(c)}
-                  className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold border transition-colors hover:bg-red-500/10"
-                  style={{ borderColor: 'rgba(225,29,72,0.3)', color: '#f87171' }}>
-                  <Zap className="w-3.5 h-3.5" /> Simulate Incident
+                  className="inline-flex items-center gap-1.5 px-2 py-1 rounded-md text-[11px] font-medium whitespace-nowrap transition-colors text-[var(--muted-fg)] hover:text-red-500 hover:bg-red-500/10"
+                  title="Simulate a failure of this control and raise an incident">
+                  <Zap className="w-3.5 h-3.5" /> Simulate incident
                 </button>
               </td>
               <td className="px-3 py-3.5"><div className="flex items-center gap-1">

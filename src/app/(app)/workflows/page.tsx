@@ -445,7 +445,7 @@ export default function WorkflowsPage() {
                 <div className="relative border rounded-2xl p-6 bg-slate-950/80 overflow-x-auto min-h-[570px] select-none" style={{ borderColor: 'var(--border)' }}>
                   
                   {/* SVG Line Connections */}
-                  <svg className="absolute inset-0 w-[950px] h-[550px] pointer-events-none z-0">
+                  <svg fill="none" className="absolute inset-0 w-[950px] h-[550px] pointer-events-none z-0">
                     <defs>
                       <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
                         <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#334155" />
@@ -1382,7 +1382,7 @@ export default function WorkflowsPage() {
                     <h3 className="text-sm font-bold text-white uppercase tracking-wider mb-4">GRC Intake Compliance Visual Pipeline</h3>
                     
                     <div className="relative border rounded-2xl p-6 bg-slate-950/80 overflow-x-auto min-h-[420px] select-none" style={{ borderColor: 'var(--border)' }}>
-                      <svg className="absolute inset-0 w-[900px] h-[400px] pointer-events-none z-0">
+                      <svg fill="none" className="absolute inset-0 w-[900px] h-[400px] pointer-events-none z-0">
                         <defs>
                           <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
                             <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#334155" />

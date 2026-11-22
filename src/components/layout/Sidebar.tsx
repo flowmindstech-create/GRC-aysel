@@ -52,7 +52,7 @@ const navGroups = [
     label: 'Admin',
     items: [
       { href: '/controls',              label: 'Control Library', icon: BookOpen  },
-      { href: '/control-mapping',       label: 'Ctrl Mapping',    icon: Network   },
+      { href: '/control-mapping',       label: 'Control Mapping', icon: Network   },
       { href: '/governance/policies',   label: 'Policies',        icon: ScrollText},
       { href: '/vendors',               label: 'Vendors',         icon: Users     },
       { href: '/logs',                  label: 'Logs',          icon: History   },
@@ -162,8 +162,8 @@ export function Sidebar({ onMobileClose }: SidebarProps) {
           <div key={group.label}>
             {!collapsed && (
               <p
-                className="px-3 mb-1.5 text-[10px] font-semibold uppercase tracking-[0.13em]"
-                style={{ color: 'var(--muted-fg)', opacity: 0.5 }}
+                className="px-3 mb-1.5 text-[10.5px] font-semibold uppercase tracking-[0.06em]"
+                style={{ color: 'var(--muted-fg)', opacity: 0.8 }}
               >
                 {group.label}
               </p>
@@ -183,16 +183,16 @@ export function Sidebar({ onMobileClose }: SidebarProps) {
                       'relative flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-150 group',
                     )}
                     style={active ? {
-                      boxShadow: 'inset 3px 0 0 var(--brand-500)',
+                      boxShadow: 'inset 2px 0 0 var(--primary)',
                       background: 'var(--brand-50)',
-                      color: 'var(--brand-500)',
+                      color: 'var(--foreground)',
                       fontWeight: 600,
                     } : {
                       color: 'var(--sidebar-fg)',
                     }}
                     onMouseEnter={e => {
                       if (!active) {
-                        (e.currentTarget as HTMLElement).style.background = 'rgba(21,39,68,0.05)'
+                        (e.currentTarget as HTMLElement).style.background = 'var(--muted)'
                         ;(e.currentTarget as HTMLElement).style.color = 'var(--foreground)'
                       }
                     }}
@@ -205,7 +205,7 @@ export function Sidebar({ onMobileClose }: SidebarProps) {
                   >
                     <Icon
                       className={cn('shrink-0 transition-colors', collapsed ? 'w-5 h-5' : 'w-4 h-4')}
-                      style={{ color: active ? 'var(--brand-500)' : 'inherit' }}
+                      style={{ color: active ? 'var(--primary)' : 'inherit' }}
                     />
                     {!collapsed && <span className="flex-1">{label}</span>}
                     {href === '/incidents' && openIncidents > 0 && (

@@ -129,8 +129,9 @@ export function DashboardClient({
 
       {/* KPI Cards — org-wide stats are risk-team only */}
       {isManager ? (
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+        <div className="card grid grid-cols-2 lg:grid-cols-4 mb-6 divide-x divide-[var(--border)] [&>*:nth-child(n+3)]:border-t lg:[&>*:nth-child(n+3)]:border-t-0 [&>*]:border-[var(--border)]">
           <StatsCard
+            bare
             index={0}
             title="Total Risks"
             href="/risks"
@@ -141,6 +142,7 @@ export function DashboardClient({
             iconBg="bg-sky-500/10"
           />
           <StatsCard
+            bare
             index={1}
             title="Open Incidents"
             href="/incidents"
@@ -151,6 +153,7 @@ export function DashboardClient({
             iconBg="bg-orange-500/10"
           />
           <StatsCard
+            bare
             index={2}
             title="Compliance Score"
             href="/compliance-monitoring"
@@ -161,6 +164,7 @@ export function DashboardClient({
             iconBg="bg-green-500/10"
           />
           <StatsCard
+            bare
             index={3}
             title="Active Vendors"
             href="/vendors"
@@ -202,7 +206,7 @@ export function DashboardClient({
         <>
           {/* Row 2 — Heatmap + Gauge */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-4">
-            <div className="lg:col-span-1"><RiskHeatmap stats={stats} /></div>
+            <div className="lg:col-span-1"><RiskHeatmap risks={openRisks} /></div>
             <div className="lg:col-span-1"><ComplianceGauge score={stats.compliance_score} /></div>
           </div>
 

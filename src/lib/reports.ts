@@ -78,32 +78,32 @@ async function buildRasReport(): Promise<GeneratedReport> {
     byArea.set(label, (byArea.get(label) ?? 0) + 1)
   }
 
-  return head('ras', 'Risk İştahası Hesabatı', 'RAS göstəricilərinin cari vəziyyəti və limit pozuntuları', [
+  return head('ras', 'Risk Appetite Report', 'Current state of RAS indicators and limit breaches', [
     {
-      title: 'Xülasə',
+      title: 'Summary',
       metrics: [
-        { label: 'Göstərici', value: ras.length },
-        { label: 'Bəyanat', value: statements.length },
-        { label: 'Limit pozuntusu', value: breach.length, tone: breach.length ? 'crit' : 'ok' },
-        { label: 'Xəbərdarlıq zonası', value: amber.length, tone: amber.length ? 'warn' : 'ok' },
+        { label: 'Indicators', value: ras.length },
+        { label: 'Statements', value: statements.length },
+        { label: 'Limit breaches', value: breach.length, tone: breach.length ? 'crit' : 'ok' },
+        { label: 'Warning zone', value: amber.length, tone: amber.length ? 'warn' : 'ok' },
       ],
     },
     {
-      title: 'Risk sahələri üzrə bölgü',
-      columns: ['Risk sahəsi', 'Göstərici sayı'],
+      title: 'Breakdown by risk area',
+      columns: ['Risk area', 'Indicators'],
       rows: [...byArea.entries()].sort((a, b) => b[1] - a[1]),
-      empty: 'Göstərici yoxdur',
+      empty: 'No indicators',
     },
     {
-      title: 'Diqqət tələb edən göstəricilər',
-      columns: ['Kod', 'Göstərici', 'Cari', 'Əvvəlki', 'Yaşıl', 'Sarı', 'Qırmızı', 'Sahib'],
+      title: 'Indicators needing attention',
+      columns: ['Code', 'Indicator', 'Current', 'Previous', 'Green', 'Amber', 'Red', 'Owner'],
       rows: [...breach, ...amber].map(k => [
         k.kri_id ?? '—', k.name, num(k.current_value), num(k.previous_value),
         k.threshold_green ?? '—', k.threshold_amber ?? '—', k.threshold_red ?? '—', k.risk_owner ?? '—',
       ]),
       rowTones: [...breach.map(() => 'crit' as Tone), ...amber.map(() => 'warn' as Tone)],
-      empty: 'Bütün göstəricilər iştaha daxilindədir',
-      note: 'Limit pozuntusu və xəbərdarlıq zonasındakı göstəricilər. Yaşıl zonadakılar siyahıya salınmır.',
+      empty: 'All indicators are within appetite',
+      note: 'Indicators in breach or in the warning zone. Green indicators are not listed.',
     },
   ])
 }
@@ -131,30 +131,30 @@ async function buildControlReport(): Promise<GeneratedReport> {
     byFramework.set(c.framework, e)
   }
 
-  return head('controls', 'Nəzarət Effektivliyi Hesabatı',
-    'Dizayn və tətbiq balları, test nəticələri və zəif nəzarətlər', [
+  return head('controls', 'Control Effectiveness Report',
+    'Design and implementation scores, test results and weak controls', [
     {
-      title: 'Xülasə',
+      title: 'Summary',
       metrics: [
-        { label: 'Nəzarət', value: controls.length },
-        { label: 'Orta effektivlik', value: avg === null ? '—' : avg.toFixed(2),
+        { label: 'Controls', value: controls.length },
+        { label: 'Avg. effectiveness', value: avg === null ? '—' : avg.toFixed(2),
           tone: avg === null ? 'neutral' : avg <= 2.5 ? 'ok' : avg <= 3.5 ? 'warn' : 'crit',
-          hint: '1 = güclü, 5 = zəif' },
-        { label: 'Qiymətləndirilməyib', value: controls.length - scored.length,
+          hint: '1 = strong, 5 = weak' },
+        { label: 'Not assessed', value: controls.length - scored.length,
           tone: controls.length - scored.length ? 'warn' : 'ok' },
-        { label: 'Test edilməyib', value: untested.length, tone: untested.length ? 'warn' : 'ok' },
-        { label: 'Uğursuz', value: failing.length, tone: failing.length ? 'crit' : 'ok' },
+        { label: 'Not tested', value: untested.length, tone: untested.length ? 'warn' : 'ok' },
+        { label: 'Failing', value: failing.length, tone: failing.length ? 'crit' : 'ok' },
       ],
     },
     {
-      title: 'Çərçivələr üzrə',
-      columns: ['Çərçivə', 'Nəzarət', 'Keçən', 'Faiz'],
+      title: 'By framework',
+      columns: ['Framework', 'Controls', 'Passing', 'Rate'],
       rows: [...byFramework.entries()].map(([fw, e]) => [fw, e.total, e.passed, pct(e.passed, e.total)]),
-      empty: 'Nəzarət yoxdur',
+      empty: 'No controls',
     },
     {
-      title: 'Ən zəif nəzarətlər',
-      columns: ['Kod', 'Nəzarət', 'Dizayn', 'Tətbiq', 'Effektivlik', 'Qiymət', 'Son yoxlama'],
+      title: 'Weakest controls',
+      columns: ['Code', 'Control', 'Design', 'Implementation', 'Effectiveness', 'Rating', 'Last tested'],
       rows: weakest.map(c => [
         c.control_id, c.title,
         num(c.design_score, 2), num(c.implementation_score, 2), num(c.effectiveness_score, 2),
@@ -164,8 +164,8 @@ async function buildControlReport(): Promise<GeneratedReport> {
         const s = Number(c.effectiveness_score)
         return s <= 2.5 ? 'ok' : s <= 3.5 ? 'warn' : 'crit'
       }),
-      empty: 'Hələ heç bir nəzarət qiymətləndirilməyib — Control Checklist-də bal verin',
-      note: 'Effektivlik dizayn və tətbiq ballarının ortalamasıdır. Böyük bal daha zəif deməkdir.',
+      empty: 'No controls assessed yet — score them in the Control Checklist',
+      note: 'Effectiveness is the average of design and implementation scores. A higher score means a weaker control.',
     },
   ])
 }
@@ -178,21 +178,21 @@ async function buildComplianceReport(): Promise<GeneratedReport> {
   const overdue = obligations.filter(o =>
     o.next_review_date && o.status !== 'not_applicable' && new Date(o.next_review_date) < new Date())
 
-  return head('compliance', 'Uyğunluq Hesabatı',
-    'Öhdəliklərin statusu, nəzarətlərlə əlaqəsi və gecikmiş baxışlar', [
+  return head('compliance', 'Compliance Report',
+    'Obligation status, control coverage and overdue reviews', [
     {
-      title: 'Xülasə',
+      title: 'Summary',
       metrics: [
-        { label: 'Öhdəlik', value: obligations.length },
-        { label: 'Uyğun', value: by('compliant').length, tone: 'ok' },
-        { label: 'Uyğun deyil', value: by('non_compliant').length, tone: by('non_compliant').length ? 'crit' : 'ok' },
-        { label: 'Baxışda', value: by('under_review').length, tone: 'warn' },
-        { label: 'Gecikmiş baxış', value: overdue.length, tone: overdue.length ? 'crit' : 'ok' },
+        { label: 'Obligations', value: obligations.length },
+        { label: 'Compliant', value: by('compliant').length, tone: 'ok' },
+        { label: 'Non-compliant', value: by('non_compliant').length, tone: by('non_compliant').length ? 'crit' : 'ok' },
+        { label: 'Under review', value: by('under_review').length, tone: 'warn' },
+        { label: 'Overdue review', value: overdue.length, tone: overdue.length ? 'crit' : 'ok' },
       ],
     },
     {
-      title: 'Öhdəlik reyestri',
-      columns: ['Kod', 'Öhdəlik', 'Status', 'Kritiklik', 'Məsul', 'Nəzarət', 'Növbəti baxış'],
+      title: 'Obligation register',
+      columns: ['Code', 'Obligation', 'Status', 'Criticality', 'Owner', 'Controls', 'Next review'],
       rows: obligations.map(o => [
         o.obligation_code ?? '—', o.title, obligationStatusAz(o.status),
         levelAz(o.criticality), o.responsible_party ?? '—',
@@ -200,8 +200,8 @@ async function buildComplianceReport(): Promise<GeneratedReport> {
       ]),
       rowTones: obligations.map(o =>
         o.status === 'non_compliant' ? 'crit' : o.status === 'under_review' ? 'warn' : 'ok'),
-      empty: 'Öhdəlik yoxdur',
-      note: 'Nəzarət sütunu öhdəliyə bağlanmış nəzarətlərin sayıdır. 0 olması nəzarətsiz öhdəlik deməkdir.',
+      empty: 'No obligations',
+      note: 'Controls = number of controls linked to the obligation. 0 means the obligation has no control.',
     },
   ])
 }
@@ -219,34 +219,34 @@ async function buildIncidentReport(): Promise<GeneratedReport> {
     return [levelAz(sev), all.length, all.filter(OPEN_INCIDENT).length, all.length - all.filter(OPEN_INCIDENT).length]
   })
 
-  return head('incidents', 'İnsident Hesabatı',
-    'Açıq insidentlər, ciddilik bölgüsü və həll vəziyyəti', [
+  return head('incidents', 'Incident Report',
+    'Open incidents, severity breakdown and resolution status', [
     {
-      title: 'Xülasə',
+      title: 'Summary',
       metrics: [
-        { label: 'Ümumi', value: incidents.length },
-        { label: 'Açıq', value: open.length, tone: open.length ? 'warn' : 'ok' },
-        { label: 'Kritik (açıq)', value: critical.length, tone: critical.length ? 'crit' : 'ok' },
-        { label: 'Yüksək (açıq)', value: high.length, tone: high.length ? 'warn' : 'ok' },
-        { label: 'Bağlanma faizi', value: pct(incidents.length - open.length, incidents.length) },
+        { label: 'Total', value: incidents.length },
+        { label: 'Open', value: open.length, tone: open.length ? 'warn' : 'ok' },
+        { label: 'Critical (open)', value: critical.length, tone: critical.length ? 'crit' : 'ok' },
+        { label: 'High (open)', value: high.length, tone: high.length ? 'warn' : 'ok' },
+        { label: 'Closure rate', value: pct(incidents.length - open.length, incidents.length) },
       ],
     },
     {
-      title: 'Ciddilik üzrə',
-      columns: ['Ciddilik', 'Ümumi', 'Açıq', 'Bağlı'],
+      title: 'By severity',
+      columns: ['Severity', 'Total', 'Open', 'Closed'],
       rows: bySeverity,
-      empty: 'İnsident yoxdur',
+      empty: 'No incidents',
     },
     {
-      title: 'Açıq insidentlər',
-      columns: ['Başlıq', 'Ciddilik', 'Status', 'Mərhələ', 'Məsul', 'Açılıb'],
+      title: 'Open incidents',
+      columns: ['Title', 'Severity', 'Status', 'Stage', 'Owner', 'Opened'],
       rows: open.map(i => [
         i.title, levelAz(i.severity), incidentStatusAz(i.status),
         workflowStageAz(i.workflow_stage),
         i.assigned_name ?? '—', fmtDate(i.created_at),
       ]),
       rowTones: open.map(i => i.severity === 'critical' ? 'crit' : i.severity === 'high' ? 'warn' : 'neutral'),
-      empty: 'Açıq insident yoxdur',
+      empty: 'No open incidents',
     },
   ])
 }
@@ -270,43 +270,43 @@ async function buildExecutiveReport(): Promise<GeneratedReport> {
 
   const attention: (string | number)[][] = []
   const tones: Tone[] = []
-  if (breach.length)        { attention.push(['Risk iştahası', `${breach.length} göstərici limiti pozub`, 'Risk Appetite']); tones.push('crit') }
-  if (nonCompliant.length)  { attention.push(['Uyğunluq', `${nonCompliant.length} öhdəlik uyğun deyil`, 'Compliance']); tones.push('crit') }
-  if (highRisks.length)     { attention.push(['Risk reyestri', `${highRisks.length} yüksək/kritik açıq risk`, 'Risk Register']); tones.push('warn') }
-  if (openIncidents.length) { attention.push(['İnsidentlər', `${openIncidents.length} açıq insident`, 'Incidents']); tones.push('warn') }
-  if (avgEff !== null && avgEff > 3.5) { attention.push(['Nəzarətlər', `Orta effektivlik ${avgEff.toFixed(2)} — zəif`, 'Control Library']); tones.push('crit') }
+  if (breach.length)        { attention.push(['Risk appetite', `${breach.length} indicator(s) in breach`, 'Risk Appetite']); tones.push('crit') }
+  if (nonCompliant.length)  { attention.push(['Compliance', `${nonCompliant.length} obligation(s) non-compliant`, 'Compliance']); tones.push('crit') }
+  if (highRisks.length)     { attention.push(['Risk register', `${highRisks.length} open high/critical risk(s)`, 'Risk Register']); tones.push('warn') }
+  if (openIncidents.length) { attention.push(['Incidents', `${openIncidents.length} open incident(s)`, 'Incidents']); tones.push('warn') }
+  if (avgEff !== null && avgEff > 3.5) { attention.push(['Controls', `Avg. effectiveness ${avgEff.toFixed(2)} — weak`, 'Control Library']); tones.push('crit') }
 
-  return head('executive', 'Rəhbərlik üçün İcmal',
-    'Bütün modullardan yığılmış bir səhifəlik vəziyyət', [
+  return head('executive', 'Executive Summary',
+    'One-page status compiled from every module', [
     {
-      title: 'Əsas göstəricilər',
+      title: 'Key indicators',
       metrics: [
-        { label: 'Açıq risk', value: openRisks.length },
-        { label: 'Yüksək/kritik risk', value: highRisks.length, tone: highRisks.length ? 'crit' : 'ok' },
-        { label: 'Açıq insident', value: openIncidents.length, tone: openIncidents.length ? 'warn' : 'ok' },
-        { label: 'Nəzarət', value: controls.length },
-        { label: 'Orta effektivlik', value: avgEff === null ? '—' : avgEff.toFixed(2),
+        { label: 'Open risks', value: openRisks.length },
+        { label: 'High/critical risks', value: highRisks.length, tone: highRisks.length ? 'crit' : 'ok' },
+        { label: 'Open incidents', value: openIncidents.length, tone: openIncidents.length ? 'warn' : 'ok' },
+        { label: 'Controls', value: controls.length },
+        { label: 'Avg. effectiveness', value: avgEff === null ? '—' : avgEff.toFixed(2),
           tone: avgEff === null ? 'neutral' : avgEff <= 2.5 ? 'ok' : avgEff <= 3.5 ? 'warn' : 'crit' },
-        { label: 'İştaha pozuntusu', value: breach.length, tone: breach.length ? 'crit' : 'ok' },
+        { label: 'Appetite breaches', value: breach.length, tone: breach.length ? 'crit' : 'ok' },
       ],
     },
     {
-      title: 'Diqqət tələb edir',
-      columns: ['Sahə', 'Vəziyyət', 'Modul'],
+      title: 'Needs attention',
+      columns: ['Area', 'Status', 'Module'],
       rows: attention,
       rowTones: tones,
-      empty: 'Diqqət tələb edən sahə yoxdur',
+      empty: 'Nothing needs attention',
     },
     {
-      title: 'Yüksək və kritik risklər',
-      columns: ['Kod', 'Risk', 'Kateqoriya', 'Səviyyə', 'Status', 'Sahib'],
+      title: 'High and critical risks',
+      columns: ['Code', 'Risk', 'Category', 'Level', 'Status', 'Owner'],
       rows: highRisks.map(r => [
         r.risk_code ?? '—', r.title,
         r.category ? (CATEGORY_LABELS[r.category] ?? r.category) : '—',
         levelAz(r.level), riskStatusAz(r.status), r.owner_name ?? '—',
       ]),
       rowTones: highRisks.map(r => r.level === 'critical' ? 'crit' : 'warn'),
-      empty: 'Yüksək və ya kritik açıq risk yoxdur',
+      empty: 'No open high or critical risks',
     },
   ])
 }
@@ -316,36 +316,36 @@ async function buildExecutiveReport(): Promise<GeneratedReport> {
 export const REPORT_DEFINITIONS: ReportDefinition[] = [
   {
     id: 'executive',
-    name: 'Rəhbərlik üçün İcmal',
-    description: 'Risk, insident, nəzarət və uyğunluq vəziyyətinin bir səhifəlik xülasəsi.',
+    name: 'Executive Summary',
+    description: 'One-page summary of risks, incidents, controls and compliance.',
     sources: ['Risk Register', 'Incidents', 'Control Library', 'Compliance', 'Risk Appetite'],
     build: buildExecutiveReport,
   },
   {
     id: 'ras',
-    name: 'Risk İştahası Hesabatı',
-    description: 'RAS göstəriciləri, limit pozuntuları və xəbərdarlıq zonası.',
+    name: 'Risk Appetite Report',
+    description: 'RAS indicators, limit breaches and the warning zone.',
     sources: ['Risk Appetite', 'Monitoring'],
     build: buildRasReport,
   },
   {
     id: 'controls',
-    name: 'Nəzarət Effektivliyi Hesabatı',
-    description: 'Dizayn və tətbiq balları, çərçivələr üzrə keçmə faizi, ən zəif nəzarətlər.',
+    name: 'Control Effectiveness Report',
+    description: 'Design and implementation scores, pass rate by framework, weakest controls.',
     sources: ['Control Library', 'Control Checklist'],
     build: buildControlReport,
   },
   {
     id: 'compliance',
-    name: 'Uyğunluq Hesabatı',
-    description: 'Öhdəliklərin statusu, nəzarət örtüyü və gecikmiş baxışlar.',
+    name: 'Compliance Report',
+    description: 'Obligation status, control coverage and overdue reviews.',
     sources: ['Compliance', 'Control Library'],
     build: buildComplianceReport,
   },
   {
     id: 'incidents',
-    name: 'İnsident Hesabatı',
-    description: 'Açıq insidentlər, ciddilik bölgüsü və bağlanma faizi.',
+    name: 'Incident Report',
+    description: 'Open incidents, severity breakdown and closure rate.',
     sources: ['Incidents'],
     build: buildIncidentReport,
   },
@@ -356,7 +356,7 @@ export function reportToCsv(report: GeneratedReport): string {
     const s = String(v ?? '')
     return /[",\n;]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s
   }
-  const lines: string[] = [esc(report.title), esc(report.subtitle), esc(`Hazırlandı: ${new Date(report.generatedAt).toLocaleString('az-AZ')}`), '']
+  const lines: string[] = [esc(report.title), esc(report.subtitle), esc(`Generated: ${new Date(report.generatedAt).toLocaleString('en-GB')}`), '']
   for (const sec of report.sections) {
     lines.push(esc(sec.title))
     if (sec.metrics?.length) {

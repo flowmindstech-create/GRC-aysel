@@ -4,11 +4,14 @@ import { STATUS_CLASSES, statusLabel, normalizeStatus } from '@/lib/risk-status'
 
 // ─── Risk Level Badge ─────────────────────────────────────────────────────────
 const riskLevelStyles: Record<RiskLevel, string> = {
-  critical: 'bg-red-500/15 text-red-500 border-red-500/30',
-  high:     'bg-orange-500/15 text-orange-500 border-orange-500/30',
-  medium:   'bg-yellow-500/15 text-yellow-600 dark:text-yellow-400 border-yellow-500/30',
-  low:      'bg-green-500/15 text-green-600 dark:text-green-400 border-green-500/30',
-  minimal:  'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30',
+  critical: 'bg-risk-critical/12 text-risk-critical-fg border-risk-critical/25',
+  high:     'bg-risk-high/12 text-risk-high-fg border-risk-high/25',
+  medium:   'bg-risk-medium/12 text-risk-medium-fg border-risk-medium/25',
+  low:      'bg-risk-low/12 text-risk-low-fg border-risk-low/25',
+  minimal:  'bg-risk-minimal/12 text-risk-minimal-fg border-risk-minimal/25',
+}
+const riskLevelDot: Record<RiskLevel, string> = {
+  critical: 'bg-risk-critical', high: 'bg-risk-high', medium: 'bg-risk-medium', low: 'bg-risk-low', minimal: 'bg-risk-minimal',
 }
 
 export function RiskLevelBadge({ level }: { level: RiskLevel }) {
@@ -17,13 +20,7 @@ export function RiskLevelBadge({ level }: { level: RiskLevel }) {
       'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold border capitalize',
       riskLevelStyles[level]
     )}>
-      <span className={cn('w-1.5 h-1.5 rounded-full', {
-        'bg-red-500':    level === 'critical',
-        'bg-orange-500': level === 'high',
-        'bg-yellow-500': level === 'medium',
-        'bg-green-500':  level === 'low',
-        'bg-emerald-500': level === 'minimal',
-      })} />
+      <span className={cn('w-1.5 h-1.5 rounded-full', riskLevelDot[level])} />
       {level}
     </span>
   )
@@ -67,7 +64,7 @@ const incidentStatusLabels: Record<IncidentStatus, string> = {
 
 export function IncidentStatusBadge({ status }: { status: IncidentStatus }) {
   return (
-    <span className={cn('inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium', incidentStatusStyles[status])}>
+    <span className={cn('inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium whitespace-nowrap', incidentStatusStyles[status])}>
       {incidentStatusLabels[status] ?? status}
     </span>
   )
@@ -77,7 +74,7 @@ export function IncidentStatusBadge({ status }: { status: IncidentStatus }) {
 const controlStatusStyles: Record<ControlStatus, string> = {
   pass:    'bg-green-500/10 text-green-500 border-green-500/20',
   fail:    'bg-red-500/10 text-red-500 border-red-500/20',
-  partial: 'bg-yellow-500/10 text-yellow-600 dark:text-yellow-400 border-yellow-500/20',
+  partial: 'bg-yellow-500/10 text-risk-medium-fg border-yellow-500/20',
   na:      'bg-slate-500/10 text-slate-500 border-slate-500/20',
 }
 
@@ -111,7 +108,7 @@ export function AuditStatusBadge({ status }: { status: AuditStatus }) {
 const vendorStatusStyles: Record<VendorStatus, string> = {
   active:       'bg-green-500/10 text-green-500',
   inactive:     'bg-slate-500/10 text-slate-500',
-  under_review: 'bg-yellow-500/10 text-yellow-600 dark:text-yellow-400',
+  under_review: 'bg-yellow-500/10 text-risk-medium-fg',
   terminated:   'bg-red-500/10 text-red-500',
 }
 
