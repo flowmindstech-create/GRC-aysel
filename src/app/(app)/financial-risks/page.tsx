@@ -1,16 +1,7 @@
-import { TopNav } from '@/components/layout/TopNav'
-import { FinancialRisksClient } from '@/components/modules/FinancialRisksClient'
-import type { Metadata } from 'next'
+import { redirect } from 'next/navigation'
 
-export const metadata: Metadata = { title: 'Financial Risks | GRCell IRM' }
-
+// Financial Risks is hidden, not deleted: the UI lives in
+// components/modules/FinancialRisksClient and the data in financial_risks.
 export default function FinancialRisksPage() {
-  return (
-    <>
-      <TopNav title="Financial Risks" subtitle="Portfolio & investment risk exposure" />
-      <main className="flex-1 overflow-y-auto p-6">
-        <FinancialRisksClient />
-      </main>
-    </>
-  )
+  redirect('/dashboard')
 }

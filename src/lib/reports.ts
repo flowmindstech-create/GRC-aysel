@@ -4,8 +4,8 @@ import { CATEGORY_LABELS } from './risk-categories'
 import { ratingFromScore } from './rcsa'
 import { isOpenRisk } from './visibility'
 import {
-  levelAz, obligationStatusAz, riskStatusAz, incidentStatusAz,
-  workflowStageAz, controlRatingAz,
+  levelLabel, obligationStatusLabel, riskStatusLabel, incidentStatusLabel,
+  workflowStageLabel, controlRatingLabel,
 } from './labels'
 import type { Control, Incident, Risk } from '@/types'
 
@@ -52,7 +52,7 @@ export interface ReportDefinition {
 
 // ── köməkçilər ──────────────────────────────────────────────────────────────
 
-const fmtDate = (iso?: string | null) => iso ? new Date(iso).toLocaleDateString('az-AZ') : '—'
+const fmtDate = (iso?: string | null) => iso ? new Date(iso).toLocaleDateString('en-GB') : '—'
 // Məxrəc sıfırdırsa faiz mənasızdır — 0% yazmaq yanlış təəssürat yaradır
 const pct = (n: number, d: number) => d === 0 ? '—' : `${Math.round((n / d) * 100)}%`
 const num = (v: number | null | undefined, digits = 2) =>
@@ -158,7 +158,7 @@ async function buildControlReport(): Promise<GeneratedReport> {
       rows: weakest.map(c => [
         c.control_id, c.title,
         num(c.design_score, 2), num(c.implementation_score, 2), num(c.effectiveness_score, 2),
-        controlRatingAz(ratingFromScore(Number(c.effectiveness_score)).rating), fmtDate(c.last_tested_at),
+        controlRatingLabel(ratingFromScore(Number(c.effectiveness_score)).rating), fmtDate(c.last_tested_at),
       ]),
       rowTones: weakest.map(c => {
         const s = Number(c.effectiveness_score)
@@ -194,8 +194,8 @@ async function buildComplianceReport(): Promise<GeneratedReport> {
       title: 'Obligation register',
       columns: ['Code', 'Obligation', 'Status', 'Criticality', 'Owner', 'Controls', 'Next review'],
       rows: obligations.map(o => [
-        o.obligation_code ?? '—', o.title, obligationStatusAz(o.status),
-        levelAz(o.criticality), o.responsible_party ?? '—',
+        o.obligation_code ?? '—', o.title, obligationStatusLabel(o.status),
+        levelLabel(o.criticality), o.responsible_party ?? '—',
         counts[o.id]?.controls ?? 0, fmtDate(o.next_review_date),
       ]),
       rowTones: obligations.map(o =>
@@ -216,7 +216,7 @@ async function buildIncidentReport(): Promise<GeneratedReport> {
 
   const bySeverity = ['critical', 'high', 'medium', 'low'].map(sev => {
     const all = incidents.filter(i => i.severity === sev)
-    return [levelAz(sev), all.length, all.filter(OPEN_INCIDENT).length, all.length - all.filter(OPEN_INCIDENT).length]
+    return [levelLabel(sev), all.length, all.filter(OPEN_INCIDENT).length, all.length - all.filter(OPEN_INCIDENT).length]
   })
 
   return head('incidents', 'Incident Report',
@@ -226,7 +226,7 @@ async function buildIncidentReport(): Promise<GeneratedReport> {
       metrics: [
         { label: 'Total', value: incidents.length },
         { label: 'Open', value: open.length, tone: open.length ? 'warn' : 'ok' },
-        { label: 'Critical (open)', value: critical.length, tone: critical.length ? 'crit' : 'ok' },
+        { label: 'Very High (open)', value: critical.length, tone: critical.length ? 'crit' : 'ok' },
         { label: 'High (open)', value: high.length, tone: high.length ? 'warn' : 'ok' },
         { label: 'Closure rate', value: pct(incidents.length - open.length, incidents.length) },
       ],
@@ -241,8 +241,8 @@ async function buildIncidentReport(): Promise<GeneratedReport> {
       title: 'Open incidents',
       columns: ['Title', 'Severity', 'Status', 'Stage', 'Owner', 'Opened'],
       rows: open.map(i => [
-        i.title, levelAz(i.severity), incidentStatusAz(i.status),
-        workflowStageAz(i.workflow_stage),
+        i.title, levelLabel(i.severity), incidentStatusLabel(i.status),
+        workflowStageLabel(i.workflow_stage),
         i.assigned_name ?? '—', fmtDate(i.created_at),
       ]),
       rowTones: open.map(i => i.severity === 'critical' ? 'crit' : i.severity === 'high' ? 'warn' : 'neutral'),
@@ -272,7 +272,7 @@ async function buildExecutiveReport(): Promise<GeneratedReport> {
   const tones: Tone[] = []
   if (breach.length)        { attention.push(['Risk appetite', `${breach.length} indicator(s) in breach`, 'Risk Appetite']); tones.push('crit') }
   if (nonCompliant.length)  { attention.push(['Compliance', `${nonCompliant.length} obligation(s) non-compliant`, 'Compliance']); tones.push('crit') }
-  if (highRisks.length)     { attention.push(['Risk register', `${highRisks.length} open high/critical risk(s)`, 'Risk Register']); tones.push('warn') }
+  if (highRisks.length)     { attention.push(['Risk register', `${highRisks.length} open high/very high risk(s)`, 'Risk Register']); tones.push('warn') }
   if (openIncidents.length) { attention.push(['Incidents', `${openIncidents.length} open incident(s)`, 'Incidents']); tones.push('warn') }
   if (avgEff !== null && avgEff > 3.5) { attention.push(['Controls', `Avg. effectiveness ${avgEff.toFixed(2)} — weak`, 'Control Library']); tones.push('crit') }
 
@@ -282,7 +282,7 @@ async function buildExecutiveReport(): Promise<GeneratedReport> {
       title: 'Key indicators',
       metrics: [
         { label: 'Open risks', value: openRisks.length },
-        { label: 'High/critical risks', value: highRisks.length, tone: highRisks.length ? 'crit' : 'ok' },
+        { label: 'High/very high risks', value: highRisks.length, tone: highRisks.length ? 'crit' : 'ok' },
         { label: 'Open incidents', value: openIncidents.length, tone: openIncidents.length ? 'warn' : 'ok' },
         { label: 'Controls', value: controls.length },
         { label: 'Avg. effectiveness', value: avgEff === null ? '—' : avgEff.toFixed(2),
@@ -298,15 +298,15 @@ async function buildExecutiveReport(): Promise<GeneratedReport> {
       empty: 'Nothing needs attention',
     },
     {
-      title: 'High and critical risks',
+      title: 'High and very high risks',
       columns: ['Code', 'Risk', 'Category', 'Level', 'Status', 'Owner'],
       rows: highRisks.map(r => [
         r.risk_code ?? '—', r.title,
         r.category ? (CATEGORY_LABELS[r.category] ?? r.category) : '—',
-        levelAz(r.level), riskStatusAz(r.status), r.owner_name ?? '—',
+        levelLabel(r.level), riskStatusLabel(r.status), r.owner_name ?? '—',
       ]),
       rowTones: highRisks.map(r => r.level === 'critical' ? 'crit' : 'warn'),
-      empty: 'No open high or critical risks',
+      empty: 'No open high or very high risks',
     },
   ])
 }

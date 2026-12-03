@@ -13,8 +13,6 @@ import { ControlEffectivenessPanel, scoreColor as effColor } from './ControlEffe
 
 const FRAMEWORKS: { key: ControlFramework; label: string }[] = [
   { key: 'iso27001', label: 'ISO 27001' },
-  { key: 'soc2',    label: 'SOC 2' },
-  { key: 'gdpr',    label: 'GDPR' },
 ]
 
 // Checklist test result → badge
@@ -67,7 +65,7 @@ function ProgressBar({ value, color = '#0ea5e9' }: { value: number; color?: stri
 }
 
 function fmtDate(iso?: string) {
-  return iso ? new Date(iso).toLocaleDateString('az-AZ') : '—'
+  return iso ? new Date(iso).toLocaleDateString('en-GB') : '—'
 }
 
 // `embedded` — Control Library-nin tabı kimi göstəriləndə öz başlığını çəkmir,

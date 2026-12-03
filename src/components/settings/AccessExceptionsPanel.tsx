@@ -23,7 +23,7 @@ function statusOf(ex: AccessException): { label: string; rgb: string } {
   if (!isExceptionActive(ex)) return { label: 'Expired', rgb: '217,119,6' }
   return { label: 'Active', rgb: '5,150,105' }
 }
-const fmt = (iso?: string | null) => (iso ? new Date(iso).toLocaleDateString('az-AZ') : '—')
+const fmt = (iso?: string | null) => (iso ? new Date(iso).toLocaleDateString('en-GB') : '—')
 
 export function AccessExceptionsPanel() {
   const { isSuperAdmin, loading: permLoading } = usePermissions()

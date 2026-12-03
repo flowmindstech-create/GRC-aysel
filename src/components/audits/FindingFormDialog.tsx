@@ -6,6 +6,7 @@ import { z } from 'zod'
 import { motion, AnimatePresence } from 'framer-motion'
 import { X } from 'lucide-react'
 import type { AuditFinding, FindingSeverity, FindingStatus } from '@/types'
+import { levelLabel } from '@/lib/labels'
 import { cn } from '@/lib/utils'
 
 const schema = z.object({
@@ -112,7 +113,7 @@ export function FindingFormDialog({ auditId, onClose, onSave }: Props) {
                   <select {...register('severity')} className={inputClass}
                     style={{ background: 'var(--muted)', borderColor: 'var(--border)', color: 'var(--foreground)' }}>
                     {['info','low','medium','high','critical'].map(s => (
-                      <option key={s} value={s}>{s}</option>
+                      <option key={s} value={s}>{levelLabel(s)}</option>
                     ))}
                   </select>
                 </div>

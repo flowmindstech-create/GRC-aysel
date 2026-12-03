@@ -23,8 +23,8 @@ const REGCHANGE_EXPORT_COLUMNS: ExportColumn<RegulatoryChange>[] = [
   { key: 'source', label: 'Source', value: c => c.source },
   { key: 'regulator', label: 'Regulator', value: c => c.regulator ?? '' },
   { key: 'status', label: 'Status', value: c => c.status },
-  { key: 'change_date', label: 'Published Date', value: c => c.change_date ? new Date(c.change_date).toLocaleDateString('az-AZ') : '' },
-  { key: 'effective_date', label: 'Effective Date', value: c => c.effective_date ? new Date(c.effective_date).toLocaleDateString('az-AZ') : '' },
+  { key: 'change_date', label: 'Published Date', value: c => c.change_date ? new Date(c.change_date).toLocaleDateString('en-GB') : '' },
+  { key: 'effective_date', label: 'Effective Date', value: c => c.effective_date ? new Date(c.effective_date).toLocaleDateString('en-GB') : '' },
   { key: 'responsible_structure', label: 'Structure', value: c => c.responsible_structure ?? '' },
   { key: 'responsible_person', label: 'Responsible', value: c => c.responsible_person ?? '' },
 ]

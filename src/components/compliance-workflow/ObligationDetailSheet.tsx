@@ -32,7 +32,7 @@ const CRITICALITY_LABEL: Record<ObligationCriticality, string> = {
   low: 'Low',
   medium: 'Medium',
   high: 'High',
-  critical: 'Critical',
+  critical: 'Very High',
 }
 
 interface Props {

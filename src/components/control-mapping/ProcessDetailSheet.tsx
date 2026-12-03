@@ -36,7 +36,7 @@ const CRIT_LABEL: Record<string, { label: string; cls: string }> = {
   low:      { label: 'Low',      cls: 'bg-emerald-500/15 text-emerald-400' },
   medium:   { label: 'Medium',   cls: 'bg-amber-500/15 text-amber-400' },
   high:     { label: 'High',     cls: 'bg-orange-500/15 text-orange-400' },
-  critical: { label: 'Critical', cls: 'bg-red-500/15 text-red-400' },
+  critical: { label: 'Very High', cls: 'bg-red-500/15 text-red-400' },
 }
 const AUTO_LABEL: Record<string, { label: string; cls: string }> = {
   manual:    { label: 'Manual',    cls: 'bg-zinc-500/15 text-zinc-400' },
@@ -95,7 +95,7 @@ export function ProcessDetailSheet({ process, links, ctrlById, riskById, oblById
         {icon} {label} <span style={{ color: 'var(--muted-fg)' }}>({count})</span>
       </p>
       {count === 0
-        ? <p className="text-xs px-1" style={{ color: 'var(--muted-fg)' }}>— Yoxdur</p>
+        ? <p className="text-xs px-1" style={{ color: 'var(--muted-fg)' }}>— None</p>
         : <div className="space-y-1.5">{children}</div>}
     </div>
   )

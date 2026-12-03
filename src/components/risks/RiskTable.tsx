@@ -8,6 +8,8 @@ import { RISK_CATEGORIES, RISK_CATEGORY_VALUES, CATEGORY_LABELS, type RiskCatego
 import { RISK_STATUSES, STATUS_CLASSES, RISK_STATUS_VALUES, STATUS_LABELS, normalizeStatus, type RiskStatus } from '@/lib/risk-status'
 import { residualLevelWord, CONTROL_RATING_INFO } from '@/lib/rcsa-methodology'
 import { TREATMENT_STRATEGY_LABELS, type TreatmentStrategy, type ControlRating } from '@/lib/rcsa'
+import { levelLabel } from '@/lib/labels'
+import { ScoreChip } from '@/components/shared/ScoreChip'
 import { RiskLevelBadge } from '@/components/shared/Badges'
 import { Avatar } from '@/components/shared/Avatar'
 import { PageHeader } from '@/components/shared/PageHeader'
@@ -22,15 +24,21 @@ import type { ExportColumn } from '@/lib/export'
 import { usePermissions } from '@/hooks/usePermissions'
 import { canSeeRisk } from '@/lib/visibility'
 
+const triggerText = (r: Risk): string => (r.triggers ?? []).map(t => t.description).filter(Boolean).join('; ')
+
 const RISK_EXPORT_COLUMNS: ExportColumn<Risk>[] = [
   { key: 'risk_code', label: 'Risk ID', value: r => r.risk_code ?? r.id },
   { key: 'title', label: 'Risk', value: r => r.title },
   { key: 'category', label: 'Category', value: r => CATEGORY_LABELS[r.category as RiskCategory] ?? r.category },
   { key: 'status', label: 'Status', value: r => STATUS_LABELS[r.status] ?? r.status },
-  { key: 'level', label: 'Inherent', value: r => r.level },
-  { key: 'residual_level', label: 'Residual', value: r => r.residual_level ?? '' },
+  { key: 'triggers', label: 'Trigger', value: r => triggerText(r) },
+  { key: 'likelihood', label: 'Likelihood', value: r => r.likelihood },
+  { key: 'impact', label: 'Impact', value: r => r.impact },
+  { key: 'inherent_score', label: 'Inherent Score', value: r => r.likelihood * r.impact },
+  { key: 'level', label: 'Inherent Risk', value: r => levelLabel(r.level) },
+  { key: 'residual_level', label: 'Residual', value: r => r.residual_level ? levelLabel(r.residual_level) : '' },
   { key: 'treatment_plan', label: 'Treatment', value: r => r.treatment_plan ?? '' },
-  { key: 'due_date', label: 'Due', value: r => r.due_date ? new Date(r.due_date).toLocaleDateString('az-AZ') : '' },
+  { key: 'due_date', label: 'Due', value: r => r.due_date ? new Date(r.due_date).toLocaleDateString('en-GB') : '' },
   { key: 'owner_dept', label: 'Owner structure', value: r => r.owner_dept ?? '' },
   { key: 'owner_name', label: 'Owner', value: r => r.owner_name ?? '' },
 ]
@@ -163,7 +171,7 @@ export function RiskTable() {
                 'hover:bg-black/5 dark:hover:bg-white/5': levelFilter !== l,
               })}
               style={{ color: levelFilter === l ? 'white' : 'var(--muted-fg)' }}>
-              {l}
+              {l === 'all' ? 'All' : levelLabel(l)}
             </button>
           ))}
         </div>
@@ -223,7 +231,7 @@ export function RiskTable() {
           <table className="w-full">
             <thead>
               <tr style={{ borderBottom: '1px solid var(--border)', background: 'var(--muted)' }}>
-                {['Risk ID', 'Risk', 'Category', 'Status', 'Jira Issue', 'Treatment', 'Mitigation plan', 'Due', 'Inherent', 'Residual', 'Control activities', 'Degree', 'Owner structure', 'Owner', ''].map(h => (
+                {['Risk ID', 'Risk', 'Category', 'Status', 'Jira Issue', 'Treatment', 'Mitigation plan', 'Due', 'Trigger', 'Likelihood', 'Impact', 'Inherent Risk', 'Residual', 'Control activities', 'Degree', 'Owner structure', 'Owner', ''].map(h => (
                   <th key={h} className="text-left px-3 py-3 text-[11px] font-semibold uppercase tracking-wide whitespace-nowrap"
                     style={{ color: 'var(--muted-fg)' }}>
                     {h}
@@ -373,8 +381,16 @@ export function RiskTable() {
                           {risk.due_date ? formatDistanceToNow(new Date(risk.due_date), { addSuffix: true }) : '—'}
                         </span>
                       </td>
+                      <td className="px-3 py-3.5 max-w-[200px]">
+                        <span className="text-xs line-clamp-2" style={{ color: 'var(--muted-fg)' }} title={triggerText(risk)}>{triggerText(risk) || '—'}</span>
+                      </td>
+                      <td className="px-3 py-3.5 text-center text-sm font-semibold" style={{ color: 'var(--foreground)' }}>{risk.likelihood}</td>
+                      <td className="px-3 py-3.5 text-center text-sm font-semibold" style={{ color: 'var(--foreground)' }}>{risk.impact}</td>
                       <td className="px-3 py-3.5">
-                        <RiskLevelBadge level={risk.level} />
+                        <div className="flex items-center gap-2">
+                          <ScoreChip score={risk.likelihood * risk.impact} level={risk.level} />
+                          <RiskLevelBadge level={risk.level} />
+                        </div>
                       </td>
                       <td className="px-3 py-3.5">
                         {risk.residual_level

@@ -136,7 +136,7 @@ export function DashboardClient({
             title="Total Risks"
             href="/risks"
             value={stats.total_risks}
-            subtitle={`${stats.critical_risks} critical`}
+            subtitle={`${stats.critical_risks} very high`}
             icon={ShieldAlert}
             iconColor="text-sky-500"
             iconBg="bg-sky-500/10"
@@ -193,7 +193,7 @@ export function DashboardClient({
             title="My Incidents"
             href="/incidents"
             value={openIncidents.length}
-            subtitle="aktiv"
+            subtitle="active"
             icon={AlertTriangle}
             iconColor="text-orange-500"
             iconBg="bg-orange-500/10"

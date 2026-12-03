@@ -8,12 +8,13 @@ import { calculateInherentLevel, calculateResidualLevel, evaluateControlEffectiv
 import { inherentLevelWord, residualLevelWord, CONTROL_SUBCRITERIA, CONTROL_RATING_INFO } from '@/lib/rcsa-methodology'
 import { RcsaDropdown } from '@/components/risks/RcsaDropdown'
 import { priorityFromLevel } from './IncidentIntakeForm'
+import { levelLabel } from '@/lib/labels'
 import { resolveOwnerFromUnit } from '@/lib/org'
 import type { Incident, OrgUnit, Risk, Control, ComplianceObligation, UserProfile, Vendor, InterestedParty } from '@/types'
 import { toast } from 'sonner'
 
 const ROOT_CAUSE_CATEGORIES = [
-  { value: 'process',       label: 'Proses (Process)' },
+  { value: 'process',       label: 'Process' },
   { value: 'human',         label: 'Human factor' },
   { value: 'control_gap',   label: 'Control gap' },
   { value: 'procedure_gap', label: 'Procedure gap' },
@@ -192,7 +193,7 @@ export function IncidentInvestigationForm({ data, onChange }: Props) {
         <div>
           <label className={labelCls} style={{ color: 'var(--muted-fg)' }}>SLA (son tarix)</label>
           <input type="text" readOnly
-            value={data.sla_due_date ? new Date(data.sla_due_date).toLocaleDateString('az-AZ') : '— (assigned by priority)'}
+            value={data.sla_due_date ? new Date(data.sla_due_date).toLocaleDateString('en-GB') : '— (assigned by priority)'}
             className={`${fieldCls} opacity-70`} style={inputStyle} />
         </div>
       </div>
@@ -288,15 +289,15 @@ export function IncidentInvestigationForm({ data, onChange }: Props) {
           <label className={labelCls} style={{ color: 'var(--muted-fg)' }}>Related Risk</label>
           <select value={data.risk_id ?? ''} onChange={e => onChange({ ...data, risk_id: e.target.value || undefined })}
             className={`${fieldCls} cursor-pointer`} style={inputStyle}>
-            <option value="">— Yoxdur —</option>
+            <option value="">— None —</option>
             {risks.map(r => <option key={r.id} value={r.id}>{(r.risk_code ?? '—') + ' · ' + r.title}</option>)}
           </select>
         </div>
         <div>
-          <label className={labelCls} style={{ color: 'var(--muted-fg)' }}>Cari Kontrol</label>
+          <label className={labelCls} style={{ color: 'var(--muted-fg)' }}>Current Control</label>
           <select value={data.control_id ?? ''} onChange={e => onChange({ ...data, control_id: e.target.value || undefined })}
             className={`${fieldCls} cursor-pointer`} style={inputStyle}>
-            <option value="">— Yoxdur —</option>
+            <option value="">— None —</option>
             {selectableControls.map(c => <option key={c.id} value={c.id}>{c.control_id + ' · ' + c.title}</option>)}
           </select>
           {processControlIds && (
@@ -309,7 +310,7 @@ export function IncidentInvestigationForm({ data, onChange }: Props) {
       {data.control_id && (
         <div className="rounded-xl border p-3 space-y-3" style={{ borderColor: 'var(--border)', background: 'var(--muted)' }}>
           <div className="flex items-center justify-between">
-            <p className="text-[11px] font-bold uppercase tracking-wide" style={{ color: 'var(--brand-500)' }}>Kontrol Effektivliyi (RCSA)</p>
+            <p className="text-[11px] font-bold uppercase tracking-wide" style={{ color: 'var(--brand-500)' }}>Control Effectiveness (RCSA)</p>
             {controlEval && (
               <span className="text-[10px] font-black text-sky-400 uppercase">{CONTROL_RATING_INFO[controlEval.rating].label} · {controlEval.score.toFixed(2)}</span>
             )}
@@ -347,7 +348,7 @@ export function IncidentInvestigationForm({ data, onChange }: Props) {
         </div>
         <div className="rounded-lg px-2 py-1.5" style={{ background: 'var(--muted)' }}>
           <p className="text-[9px] uppercase" style={{ color: 'var(--muted-fg)' }}>Priority</p>
-          <p className="text-xs font-semibold capitalize" style={{ color: 'var(--foreground)' }}>{(data.priority ?? priorityFromLevel(residualLevel)).replace('_', ' — ')}</p>
+          <p className="text-xs font-semibold capitalize" style={{ color: 'var(--foreground)' }}>{(() => { const [p, l] = (data.priority ?? priorityFromLevel(residualLevel)).split('_'); return `${p} — ${levelLabel(l)}` })()}</p>
         </div>
       </div>
 
@@ -357,7 +358,7 @@ export function IncidentInvestigationForm({ data, onChange }: Props) {
         <div className="flex gap-2">
           <select value={data.compliance_obligation_id ?? ''} onChange={e => onChange({ ...data, compliance_obligation_id: e.target.value || undefined })}
             className={`${fieldCls} cursor-pointer`} style={inputStyle}>
-            <option value="">— Yoxdur —</option>
+            <option value="">— None —</option>
             {obligations.map(o => <option key={o.id} value={o.id}>{o.obligation_code + ' · ' + o.title}</option>)}
           </select>
           {data.compliance_obligation_id && (

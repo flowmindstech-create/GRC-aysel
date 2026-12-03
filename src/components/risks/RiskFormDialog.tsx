@@ -28,6 +28,7 @@ import {
 } from '@/lib/rcsa'
 import {
   IMPACT_DOMAINS,
+  riskImpacts,
   LIKELIHOOD_OPTIONS,
   CONTROL_RATING_INFO,
   TREATMENT_OPTIONS,
@@ -36,6 +37,7 @@ import {
   computeDueDate
 } from '@/lib/rcsa-methodology'
 import { RcsaDropdown } from './RcsaDropdown'
+import { OverallImpact } from './OverallImpact'
 import { TriggersEditor } from './TriggersEditor'
 import { ControlEffectivenessAssessment } from './ControlEffectivenessAssessment'
 import { ExecutiveApprovalModal } from './ExecutiveApprovalModal'
@@ -66,12 +68,10 @@ const schema = z.object({
   financial_impact: z.number().min(1).max(5),
   reputation_impact: z.number().min(1).max(5),
   compliance_impact: z.number().min(1).max(5),
-  business_process_impact: z.number().min(1).max(5),
-  hse_impact: z.number().min(1).max(5),
   strategy_impact: z.number().min(1).max(5),
   target_residual_risk: z.string().optional(),
 }).superRefine((data, ctx) => {
-  // Mitigation plan is mandatory when the treatment strategy is "mitigate" (Azaltma)
+  // Mitigation plan is mandatory when the treatment strategy is "mitigate" (Mitigate)
   if (data.mitigation === 'mitigate' && !data.treatment_plan?.trim()) {
     ctx.addIssue({
       code: z.ZodIssueCode.custom,
@@ -135,12 +135,10 @@ export function RiskFormDialog({ risk, onClose, onSave }: Props) {
           confidentiality: risk.confidentiality || 1,
           integrity: risk.integrity || 1,
           availability: risk.availability || 1,
-          operational_impact: risk.operational_impact || 1,
+          operational_impact: riskImpacts(risk).operational || 1,
           financial_impact: risk.financial_impact || 1,
           reputation_impact: risk.reputation_impact || 1,
           compliance_impact: risk.compliance_impact || 1,
-          business_process_impact: risk.business_process_impact || 1,
-          hse_impact: risk.hse_impact || 1,
           strategy_impact: risk.strategy_impact || 1,
           target_residual_risk: risk.target_residual_risk || 'low',
         }
@@ -157,8 +155,6 @@ export function RiskFormDialog({ risk, onClose, onSave }: Props) {
           financial_impact: 1,
           reputation_impact: 1,
           compliance_impact: 1,
-          business_process_impact: 1,
-          hse_impact: 1,
           strategy_impact: 1,
           target_residual_risk: 'low',
         },
@@ -257,6 +253,9 @@ export function RiskFormDialog({ risk, onClose, onSave }: Props) {
       risk_code: riskCode,
       org_id: 'org1',
       ...values,
+      // One operational category now: keep the legacy split columns in step with it
+      hse_impact: values.operational_impact,
+      business_process_impact: values.operational_impact,
       // Status axını yalnız risk komandası (risk_manager+) idarə edir;
       // adi əməkdaş formadan da statusu dəyişə bilməz — yeni risk 'open' başlayır
       status: can({ role: currentRole }, 'edit') ? values.status : (risk?.status ?? 'open'),
@@ -460,9 +459,9 @@ export function RiskFormDialog({ risk, onClose, onSave }: Props) {
                     <span className="text-base font-black text-sky-400 uppercase">{residualLevelWord(residualLevel)}</span>
                   </div>
 
-                  {/* 1. Impact domains (Excel "Impact Scale" — 9 dimensions, compact dropdowns) */}
+                  {/* 1. Impact domains (Excel "Impact Scale" — 8 dimensions, compact dropdowns) */}
                   <div className="space-y-3">
-                    <h4 className="text-[11px] font-bold text-sky-400 uppercase tracking-wide border-b pb-1" style={{ borderColor: 'var(--border)' }}>1. Impact domains (max watermark)</h4>
+                    <h4 className="text-[11px] font-bold text-sky-400 uppercase tracking-wide border-b pb-1" style={{ borderColor: 'var(--border)' }}>1. Impact categories</h4>
                     <div className="grid grid-cols-2 gap-3">
                       {IMPACT_DOMAINS.map((d) => (
                         <RcsaDropdown
@@ -474,13 +473,14 @@ export function RiskFormDialog({ risk, onClose, onSave }: Props) {
                         />
                       ))}
                     </div>
+                    <OverallImpact impacts={Object.fromEntries(IMPACT_DOMAINS.map((d) => [d.key, watch(d.field as any)]))} />
                   </div>
 
                   {/* 2. Likelihood / Probability */}
                   <div className="space-y-3">
-                    <h4 className="text-[11px] font-bold text-sky-400 uppercase tracking-wide border-b pb-1" style={{ borderColor: 'var(--border)' }}>2. Ehtimal (Likelihood)</h4>
+                    <h4 className="text-[11px] font-bold text-sky-400 uppercase tracking-wide border-b pb-1" style={{ borderColor: 'var(--border)' }}>2. Likelihood</h4>
                     <RcsaDropdown
-                      label="Ehtimal / Probability"
+                      label="Likelihood / Probability"
                       value={likelihood || 1}
                       options={LIKELIHOOD_OPTIONS}
                       onChange={(v) => setValue('likelihood', v)}
@@ -489,7 +489,7 @@ export function RiskFormDialog({ risk, onClose, onSave }: Props) {
 
                   {/* 4. Control Effectiveness — assess each trigger's control(s) on the 6 sub-criteria */}
                   <div className="space-y-3">
-                    <h4 className="text-[11px] font-bold text-sky-400 uppercase tracking-wide border-b pb-1" style={{ borderColor: 'var(--border)' }}>4. Control Effectiveness (6 indicators + radar)</h4>
+                    <h4 className="text-[11px] font-bold text-sky-400 uppercase tracking-wide border-b pb-1" style={{ borderColor: 'var(--border)' }}>3. Control Effectiveness (6 indicators + radar)</h4>
                     <ControlEffectivenessAssessment triggers={triggers} onChange={setTriggers} />
 
                     {/* Consistency warnings */}
@@ -506,7 +506,7 @@ export function RiskFormDialog({ risk, onClose, onSave }: Props) {
 
                   {/* Target Residual Risk & Appetite check */}
                   <div className="space-y-3">
-                    <h4 className="text-[11px] font-bold text-sky-400 uppercase tracking-wide border-b pb-1" style={{ borderColor: 'var(--border)' }}>5. Target residual risk & Appetite check</h4>
+                    <h4 className="text-[11px] font-bold text-sky-400 uppercase tracking-wide border-b pb-1" style={{ borderColor: 'var(--border)' }}>4. Target residual risk & Appetite check</h4>
                     <div className="grid grid-cols-2 gap-4">
                       <div>
                         <label className="block text-[10px] font-bold text-slate-400 mb-1.5">Target Residual Risk</label>
@@ -514,7 +514,7 @@ export function RiskFormDialog({ risk, onClose, onSave }: Props) {
                           <option value="low">Low</option>
                           <option value="medium">Medium</option>
                           <option value="high">High</option>
-                          <option value="critical">Critical</option>
+                          <option value="critical">Very High</option>
                         </select>
                       </div>
 
@@ -542,7 +542,7 @@ export function RiskFormDialog({ risk, onClose, onSave }: Props) {
 
                   {/* Risk Treatment Plan — gated by inherent risk level (Excel matrix) */}
                   <div className="space-y-3">
-                    <h4 className="text-[11px] font-bold text-sky-400 uppercase tracking-wide border-b pb-1" style={{ borderColor: 'var(--border)' }}>6. Risk Treatment Plan</h4>
+                    <h4 className="text-[11px] font-bold text-sky-400 uppercase tracking-wide border-b pb-1" style={{ borderColor: 'var(--border)' }}>5. Risk Treatment Plan</h4>
                     <p className="text-[10px] text-slate-500 leading-snug">
                       Permitted strategies are determined by the inherent risk level (<strong className="text-slate-300">{inherentLevelWord(computedLevel)}</strong>). A forbidden (×) choice requires executive director approval.
                     </p>

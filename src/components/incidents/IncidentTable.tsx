@@ -12,6 +12,7 @@ import { PRIORITY_CONFIG } from './IncidentIntakeForm'
 import { formatDistanceToNow } from 'date-fns'
 import { Plus, Search, MoreHorizontal, Eye, Edit, Trash2, AlertTriangle, Building2, Landmark, Table2, LayoutGrid } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { levelLabel } from '@/lib/labels'
 import { ExportMenu } from '@/components/shared/ExportMenu'
 import type { ExportColumn } from '@/lib/export'
 import { usePermissions } from '@/hooks/usePermissions'
@@ -19,11 +20,11 @@ import { canSeeIncident } from '@/lib/visibility'
 
 const INCIDENT_EXPORT_COLUMNS: ExportColumn<Incident>[] = [
   { key: 'title', label: 'Title', value: i => i.title },
-  { key: 'severity', label: 'Severity', value: i => i.severity },
+  { key: 'severity', label: 'Severity', value: i => levelLabel(i.severity) },
   { key: 'status', label: 'Status', value: i => i.status },
   { key: 'assigned_name', label: 'Assigned To', value: i => i.assigned_name ?? '' },
   { key: 'reporter_name', label: 'Reported By', value: i => i.reporter_name ?? '' },
-  { key: 'created_at', label: 'Created', value: i => i.created_at ? new Date(i.created_at).toLocaleDateString('az-AZ') : '' },
+  { key: 'created_at', label: 'Created', value: i => i.created_at ? new Date(i.created_at).toLocaleDateString('en-GB') : '' },
 ]
 
 const severities: (IncidentSeverity | 'all')[] = ['all', 'critical', 'high', 'medium', 'low', 'minimal']
@@ -116,7 +117,7 @@ export function IncidentTable() {
                 'bg-sky-500 text-white': severity === s,
                 'hover:bg-black/5 dark:hover:bg-white/5': severity !== s,
               })}
-              style={{ color: severity === s ? 'white' : 'var(--muted-fg)' }}>{s}</button>
+              style={{ color: severity === s ? 'white' : 'var(--muted-fg)' }}>{s === 'all' ? 'All' : levelLabel(s)}</button>
           ))}
         </div>
         <select value={status} onChange={e => setStatus(e.target.value as IncidentStatus | 'all')}
@@ -171,7 +172,7 @@ export function IncidentTable() {
                       <td className="px-3 py-3.5"><span className="text-xs whitespace-nowrap" style={{ color: inc.assigned_name ? 'var(--foreground)' : 'var(--muted-fg)' }}>{inc.assigned_name || '—'}</span></td>
                       <td className="px-3 py-3.5" onClick={e => e.stopPropagation()}><IncidentStatusBadge status={inc.status} /></td>
                       <td className="px-3 py-3.5"><span className="text-xs whitespace-nowrap" style={{ color: inc.loss_amount != null ? 'var(--foreground)' : 'var(--muted-fg)' }}>{inc.loss_amount != null ? `${Number(inc.loss_amount).toLocaleString()} ${inc.loss_currency || 'AZN'}` : '—'}</span></td>
-                      <td className="px-3 py-3.5"><span className="text-xs whitespace-nowrap capitalize" style={{ color: inc.incident_residual_level ? 'var(--foreground)' : 'var(--muted-fg)' }}>{inc.incident_residual_level || '—'}</span></td>
+                      <td className="px-3 py-3.5"><span className="text-xs whitespace-nowrap capitalize" style={{ color: inc.incident_residual_level ? 'var(--foreground)' : 'var(--muted-fg)' }}>{levelLabel(inc.incident_residual_level)}</span></td>
                       <td className="px-3 py-3.5"><span className="text-[11px] whitespace-nowrap" style={{ color: 'var(--muted-fg)' }}>{safeAgo(inc.created_at)}</span></td>
                       <td className="px-3 py-3.5" onClick={e => e.stopPropagation()}>
                         <div className="relative inline-block">

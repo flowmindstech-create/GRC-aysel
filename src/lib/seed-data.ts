@@ -253,44 +253,6 @@ export const MOCK_CONTROLS: Control[] = [
     created_at: '2025-01-01T00:00:00Z',
     updated_at: '2025-01-01T00:00:00Z',
   },
-  {
-    id: 'c6',
-    org_id: 'org1',
-    framework: 'soc2',
-    control_id: 'CC6.1',
-    title: 'Logical Access Controls',
-    description: 'The entity restricts logical access to security assets to authorized users.',
-    status: 'partial',
-    effectiveness_rating: 'partially_effective',
-    design_effectiveness: 'pass',
-    operating_effectiveness: 'partial',
-    classification: 'hybrid',
-    execution_frequency: 'monthly',
-    approval_status: 'approved',
-    version: 1,
-    is_live: true,
-    created_at: '2025-01-01T00:00:00Z',
-    updated_at: '2025-01-01T00:00:00Z',
-  },
-  {
-    id: 'c7',
-    org_id: 'org1',
-    framework: 'gdpr',
-    control_id: 'Art-32',
-    title: 'Security of Personal Data Processing',
-    description: 'Implement appropriate technical and organizational measures to ensure a level of security appropriate to the risk.',
-    status: 'pass',
-    effectiveness_rating: 'effective',
-    design_effectiveness: 'pass',
-    operating_effectiveness: 'pass',
-    classification: 'hybrid',
-    execution_frequency: 'continuous',
-    approval_status: 'approved',
-    version: 1,
-    is_live: true,
-    created_at: '2025-01-01T00:00:00Z',
-    updated_at: '2025-01-01T00:00:00Z',
-  }
 ]
 
 // ─── Audits ───────────────────────────────────────────────────────────────────
@@ -343,20 +305,6 @@ export const MOCK_FINDINGS: AuditFinding[] = [
 // ─── Vendors ─────────────────────────────────────────────────────────────────
 
 export const MOCK_VENDORS: Vendor[] = [
-  {
-    id: 'v1', org_id: 'org1', name: 'CloudSync Inc.', category: 'cloud_services',
-    risk_score: 72, contract_renewal: '2025-06-30', contact_email: 'enterprise@cloudsync.io',
-    contact_name: 'James Wright', status: 'active',
-    ai_summary: 'CloudSync presents a moderate-high risk profile. SOC2 Type II certified but has 2 open findings from last security review. Contract renewal is in 6 months — recommend renegotiation of DPA and SLA terms.',
-    created_at: '2024-01-15T00:00:00Z',
-  },
-  {
-    id: 'v2', org_id: 'org1', name: 'PayrollPro Systems', category: 'software',
-    risk_score: 85, contract_renewal: '2025-03-01', contact_email: 'sales@payrollpro.com',
-    contact_name: 'Sarah Chen', status: 'under_review',
-    ai_summary: 'PayrollPro has an elevated risk score due to recent financial instability reports. No SOC2 certification. Recommended: obtain latest financial statements, conduct security questionnaire, identify backup provider.',
-    created_at: '2023-06-10T00:00:00Z',
-  },
   {
     id: 'v3', org_id: 'org1', name: 'SecureNet Consulting', category: 'professional_services',
     risk_score: 28, contract_renewal: '2025-12-31', contact_email: 'info@securenet.az',

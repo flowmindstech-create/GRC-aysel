@@ -50,7 +50,7 @@ const SEVERITY_CONFIG: Record<IncidentSeverity, { label: string; classes: string
   low:      { label: 'Low',      classes: 'bg-emerald-500/15 text-emerald-400 border-emerald-500/25' },
   medium:   { label: 'Medium',   classes: 'bg-amber-500/15 text-amber-400 border-amber-500/25' },
   high:     { label: 'High',     classes: 'bg-orange-500/15 text-orange-400 border-orange-500/25' },
-  critical: { label: 'Critical', classes: 'bg-red-500/15 text-red-400 border-red-500/25' },
+  critical: { label: 'Very High', classes: 'bg-red-500/15 text-red-400 border-red-500/25' },
 }
 
 // Local datetime-local string for "now" (used to block future occurrence dates)
@@ -60,7 +60,7 @@ function nowLocalValue(): string {
 }
 
 export const PRIORITY_CONFIG: Record<IncidentPriority, { label: string; classes: string }> = {
-  P1_critical: { label: 'P1 — Critical', classes: 'bg-red-500/15 text-red-400 border-red-500/25' },
+  P1_critical: { label: 'P1 — Very High', classes: 'bg-red-500/15 text-red-400 border-red-500/25' },
   P2_high: { label: 'P2 — High', classes: 'bg-orange-500/15 text-orange-400 border-orange-500/25' },
   P3_medium: { label: 'P3 — Medium', classes: 'bg-amber-500/15 text-amber-400 border-amber-500/25' },
   P4_low: { label: 'P4 — Low', classes: 'bg-blue-500/15 text-blue-400 border-blue-500/25' },
@@ -77,7 +77,7 @@ const IMPACT_OPTIONS: ScaleOption[] = IMPACT_LEVEL_LABELS.map((label, i) => ({
     'Minor impact — limited, easily remediated effect',
     'Moderate impact — noticeable, manageable impact',
     'Significant impact — serious operational/financial/reputational effect',
-    'Catastrophic impact — critical, wide-scale impact',
+    'Catastrophic impact — very high, wide-scale impact',
   ][i],
 }))
 
@@ -222,6 +222,8 @@ export function IncidentIntakeForm({ data, onChange }: Props) {
             onChange={e => onChange({ ...data, incident_category: e.target.value || undefined })}
             className={`${fieldCls} ${data.risk_category ? 'cursor-pointer' : 'opacity-60 cursor-not-allowed'}`} style={inputStyle}>
             <option value="">{data.risk_category ? '— Select —' : 'Select risk category first'}</option>
+            {/* categories saved before the taxonomy was translated */}
+            {data.incident_category && !incidentSubcategories(data.risk_category).includes(data.incident_category) && <option value={data.incident_category}>{data.incident_category}</option>}
             {incidentSubcategories(data.risk_category).map(c => <option key={c} value={c}>{c}</option>)}
           </select>
         </div>
@@ -253,7 +255,7 @@ export function IncidentIntakeForm({ data, onChange }: Props) {
         <div>
           <label className={labelCls} style={{ color: 'var(--muted-fg)' }}>Detection Time (automatic)</label>
           <input type="text" readOnly
-            value={data.discovery_datetime ? new Date(data.discovery_datetime).toLocaleString('az-AZ') : '—'}
+            value={data.discovery_datetime ? new Date(data.discovery_datetime).toLocaleString('en-GB') : '—'}
             className={`${fieldCls} opacity-60 cursor-not-allowed`} style={inputStyle} />
         </div>
       </div>
@@ -309,7 +311,7 @@ export function IncidentIntakeForm({ data, onChange }: Props) {
           )}
           <div className="grid grid-cols-3 gap-2">
             <div className="rounded-lg px-2 py-1.5" style={{ background: 'var(--muted)' }}>
-              <p className="text-[9px] uppercase flex items-center gap-1" style={{ color: 'var(--muted-fg)' }}><Link2 className="w-2.5 h-2.5" /> Kontrollar</p>
+              <p className="text-[9px] uppercase flex items-center gap-1" style={{ color: 'var(--muted-fg)' }}><Link2 className="w-2.5 h-2.5" /> Controls</p>
               <p className="text-xs font-semibold" style={{ color: 'var(--foreground)' }}>{related.controls.length}</p>
             </div>
             <div className="rounded-lg px-2 py-1.5" style={{ background: 'var(--muted)' }}>

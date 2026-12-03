@@ -1,4 +1,5 @@
 import { cn } from '@/lib/utils'
+import { levelLabel } from '@/lib/labels'
 import type { RiskLevel, IncidentSeverity, ControlStatus, AuditStatus, VendorStatus, FindingSeverity, RiskStatus, IncidentStatus } from '@/types'
 import { STATUS_CLASSES, statusLabel, normalizeStatus } from '@/lib/risk-status'
 
@@ -21,7 +22,7 @@ export function RiskLevelBadge({ level }: { level: RiskLevel }) {
       riskLevelStyles[level]
     )}>
       <span className={cn('w-1.5 h-1.5 rounded-full', riskLevelDot[level])} />
-      {level}
+      {levelLabel(level)}
     </span>
   )
 }

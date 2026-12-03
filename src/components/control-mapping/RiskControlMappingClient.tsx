@@ -174,7 +174,7 @@ export function RiskControlMappingClient() {
                 </td>
                 <td className="px-4 py-4 whitespace-nowrap">
                   <span className="text-xs" style={{ color: upd ? 'var(--foreground)' : 'var(--muted-fg)' }}>
-                    {upd ? new Date(upd).toLocaleDateString('az-AZ') : '—'}
+                    {upd ? new Date(upd).toLocaleDateString('en-GB') : '—'}
                   </span>
                 </td>
                 <td className="px-4 py-4 text-right">

@@ -41,7 +41,7 @@ export function validateRiskConsistency(
   const agg = aggregateControlEffectiveness(list)
   const residual = calculateResidualLevel(inherentLevel, agg.rating)
   if (getRiskLevelNumber(inherentLevel) >= getRiskLevelNumber('high') && agg.rating === 'weak') {
-    issues.push({ severity: 'warning', message: 'High/critical inherent risk, but the controls are weak — residual risk stays high.' })
+    issues.push({ severity: 'warning', message: 'High/Very High inherent risk, but the controls are weak — residual risk stays high.' })
   }
   if (getRiskLevelNumber(residual) >= getRiskLevelNumber('high')) {
     issues.push({ severity: 'info', message: `Residual risk is still high (${residual}). A treatment plan may be required.` })

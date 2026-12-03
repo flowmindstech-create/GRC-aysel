@@ -251,7 +251,7 @@ export function RiskAppetiteClient() {
             <tr style={{ borderBottom: '1px solid var(--border)' }}>
               {['Risk Area', 'Indicator', 'Formula', 'Appetite', 'Appetite Statement', 'Frequency', 'Unit'].map(h => (
                 <th key={h} rowSpan={2} className={thCls} style={{ color: 'var(--muted-fg)' }}>{h}</th>))}
-              <th colSpan={3} className={`${thCls} text-center`} style={{ color: 'var(--muted-fg)' }}>RİB</th>
+              <th colSpan={3} className={`${thCls} text-center`} style={{ color: 'var(--muted-fg)' }}>Thresholds</th>
               {periods.map(p => (
                 <th key={p} colSpan={3} className={`${thCls} text-center`} style={{ color: 'var(--muted-fg)' }}>{p}</th>))}
               {['Risk Owner', 'Data Source', 'Note'].map(h => (

@@ -5,9 +5,10 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { db } from '@/lib/db'
 import { dbExt } from '@/lib/db-extensions'
 import { calculateInherentLevel } from '@/lib/rcsa'
-import { inherentLevelWord, IMPACT_DOMAINS } from '@/lib/rcsa-methodology'
+import { inherentLevelWord, IMPACT_DOMAINS, normalizeImpacts, overallImpact } from '@/lib/rcsa-methodology'
 import { resolveOwnerFromUnit } from '@/lib/org'
 import { RcsaDropdown } from '@/components/risks/RcsaDropdown'
+import { OverallImpact } from '@/components/risks/OverallImpact'
 import { ScoreChip } from '@/components/shared/ScoreChip'
 import type { InfoSecRisk, Control, Process, OrgUnit, UserProfile } from '@/types'
 import { Plus, Search, MoreHorizontal, Edit, Trash2, ShieldAlert, X, Save, Lock } from 'lucide-react'
@@ -15,12 +16,10 @@ import { toast } from 'sonner'
 import { ExportMenu } from '@/components/shared/ExportMenu'
 import type { ExportColumn } from '@/lib/export'
 import { usePermissions } from '@/hooks/usePermissions'
-const maxImpactOf = (im?: Record<string, number>) => im ? Math.max(0, ...Object.values(im)) : 0
 
 // Max of the entered impact dimension scores (defaults to 1 when nothing set)
 function maxImpact(impacts?: Record<string, number>): number {
-  const vals = Object.values(impacts ?? {}).filter(v => v >= 1)
-  return vals.length ? Math.max(...vals) : 1
+  return overallImpact(normalizeImpacts(impacts))
 }
 
 function InfoSecFormDialog({ item, controls, processes, departments, profiles, onClose, onSave }: {
@@ -40,7 +39,7 @@ function InfoSecFormDialog({ item, controls, processes, departments, profiles, o
   const [description, setDescription] = useState(item?.risk_description ?? '')
   const [trigger, setTrigger] = useState(item?.risk_trigger ?? '')
   const [probability, setProbability] = useState(item?.probability ?? 3)
-  const [impacts, setImpacts] = useState<Record<string, number>>(item?.impacts ?? {})
+  const [impacts, setImpacts] = useState<Record<string, number>>(normalizeImpacts(item?.impacts))
   const [controlId, setControlId] = useState(item?.current_control_id ?? '')
   const [resProb, setResProb] = useState(item?.residual_probability ?? 2)
   const [resImp, setResImp] = useState(item?.residual_impact ?? 2)
@@ -157,16 +156,17 @@ function InfoSecFormDialog({ item, controls, processes, departments, profiles, o
             </div>
             <div className="grid grid-cols-2 gap-2">
               {IMPACT_DOMAINS.map(d => (
-                <RcsaDropdown key={d.key} label={d.label} value={impacts[d.key] ?? 1}
+                <RcsaDropdown key={d.key} label={d.group ? `${d.group} · ${d.label}` : d.label} value={impacts[d.key] ?? 1}
                   options={d.options} onChange={v => setImpacts(prev => ({ ...prev, [d.key]: v }))} />
               ))}
             </div>
+            <OverallImpact impacts={impacts} />
             {/* Live inherent */}
             <div className="flex items-center gap-3 p-3 rounded-xl" style={{ background: 'var(--muted)' }}>
               <ScoreChip score={inherent} level={level} />
               <div>
                 <p className="text-xs font-semibold" style={{ color: 'var(--foreground)' }}>Inherent Risk: {inherentLevelWord(level)}</p>
-                <p className="text-[10px]" style={{ color: 'var(--muted-fg)' }}>Max Impact: {mImp} · {probability} × {mImp} = {inherent} (avtomatik)</p>
+                <p className="text-[10px]" style={{ color: 'var(--muted-fg)' }}>Overall Impact: {mImp} · {probability} × {mImp} = {inherent} (automatic)</p>
               </div>
             </div>
 
@@ -174,7 +174,7 @@ function InfoSecFormDialog({ item, controls, processes, departments, profiles, o
             <div>
               <label className={labelCls} style={{ color: 'var(--muted-fg)' }}>Current Control</label>
               <select value={controlId} onChange={e => setControlId(e.target.value)} className={`${fieldCls} cursor-pointer`} style={inputStyle}>
-                <option value="">— Yoxdur —</option>
+                <option value="">— None —</option>
                 {controls.map(c => <option key={c.id} value={c.id}>{c.control_id} · {c.title}</option>)}
               </select>
             </div>
@@ -196,7 +196,7 @@ function InfoSecFormDialog({ item, controls, processes, departments, profiles, o
               <ScoreChip score={residual} level={resLevel} />
               <div>
                 <p className="text-xs font-semibold" style={{ color: 'var(--foreground)' }}>Residual Risk: {inherentLevelWord(resLevel)}</p>
-                <p className="text-[10px]" style={{ color: 'var(--muted-fg)' }}>{resProb} × {resImp} = {residual} (avtomatik)</p>
+                <p className="text-[10px]" style={{ color: 'var(--muted-fg)' }}>{resProb} × {resImp} = {residual} (automatic)</p>
               </div>
             </div>
 
@@ -289,7 +289,7 @@ export function InfoSecRiskClient() {
 
   const filtered = items.filter(r =>
     !search
-    || [r.code, r.asset, r.threat, r.vulnerability, r.risk_description, r.process]
+    || [r.code, r.asset, r.threat, r.vulnerability, r.risk_description, r.process, r.risk_trigger]
       .some(v => (v ?? '').toLowerCase().includes(search.toLowerCase()))
   )
 
@@ -300,12 +300,13 @@ export function InfoSecRiskClient() {
     { key: 'threat', label: 'Threat', value: r => r.threat },
     { key: 'vulnerability', label: 'Vulnerability', value: r => r.vulnerability },
     { key: 'risk_description', label: 'Risk Description', value: r => r.risk_description },
+    { key: 'risk_trigger', label: 'Trigger', value: r => r.risk_trigger ?? '' },
     { key: 'probability', label: 'Probability', value: r => r.probability ?? '' },
-    { key: 'max_impact', label: 'Max Impact', value: r => maxImpactOf(r.impacts) || '' },
+    { key: 'max_impact', label: 'Overall Impact', value: r => maxImpact(r.impacts) },
     { key: 'inherent_score', label: 'Inherent', value: r => r.inherent_score ?? '' },
     { key: 'current_control', label: 'Current Control', value: r => ctrlById[r.current_control_id ?? '']?.control_id ?? '' },
     { key: 'residual_score', label: 'Residual', value: r => r.residual_score ?? '' },
-    { key: 'deadline', label: 'Deadline', value: r => r.deadline ? new Date(r.deadline).toLocaleDateString('az-AZ') : '' },
+    { key: 'deadline', label: 'Deadline', value: r => r.deadline ? new Date(r.deadline).toLocaleDateString('en-GB') : '' },
     { key: 'responsible_structure', label: 'Resp. Structure', value: r => r.responsible_structure ?? '' },
     { key: 'responsible_person', label: 'Resp. Person', value: r => r.responsible_person ?? '' },
   ]
@@ -334,12 +335,12 @@ export function InfoSecRiskClient() {
 
       <div className="card overflow-hidden"><div className="overflow-x-auto"><table className="w-full">
         <thead><tr style={{ borderBottom: '1px solid var(--border)', background: 'var(--muted)' }}>
-          {['Code', 'Process', 'Asset', 'Threat', 'Vulnerability', 'Risk Description', 'Probability', 'Max Impact', 'Inherent', 'Current Control', 'Residual', 'Deadline', 'Resp. Structure', 'Resp. Person', ''].map(h => (
+          {['Code', 'Process', 'Asset', 'Threat', 'Vulnerability', 'Risk Description', 'Trigger', 'Probability', 'Overall Impact', 'Inherent', 'Current Control', 'Residual', 'Deadline', 'Resp. Structure', 'Resp. Person', ''].map(h => (
             <th key={h} className="text-left px-3 py-3 text-[11px] font-semibold uppercase tracking-wide whitespace-nowrap" style={{ color: 'var(--muted-fg)' }}>{h}</th>))}
         </tr></thead>
         <tbody>
-          {loading ? (<tr><td colSpan={15} className="py-16 text-center text-sm" style={{ color: 'var(--muted-fg)' }}>Loading…</td></tr>)
-          : filtered.length === 0 ? (<tr><td colSpan={15} className="py-16 text-center" style={{ color: 'var(--muted-fg)' }}>
+          {loading ? (<tr><td colSpan={16} className="py-16 text-center text-sm" style={{ color: 'var(--muted-fg)' }}>Loading…</td></tr>)
+          : filtered.length === 0 ? (<tr><td colSpan={16} className="py-16 text-center" style={{ color: 'var(--muted-fg)' }}>
               <div className="flex flex-col items-center gap-2"><ShieldAlert className="w-8 h-8 opacity-30" /><p className="text-sm">No infosec risks yet</p></div>
             </td></tr>)
           : filtered.map((r, i) => {
@@ -356,6 +357,7 @@ export function InfoSecRiskClient() {
               <td className="px-3 py-3.5 max-w-[130px]"><span className="text-xs line-clamp-2" style={{ color: 'var(--foreground)' }}>{r.threat}</span></td>
               <td className="px-3 py-3.5 max-w-[130px]"><span className="text-xs line-clamp-2" style={{ color: 'var(--foreground)' }}>{r.vulnerability}</span></td>
               <td className="px-3 py-3.5 max-w-[190px]"><span className="text-xs line-clamp-2" style={{ color: 'var(--muted-fg)' }} title={r.risk_description}>{r.risk_description}</span></td>
+              <td className="px-3 py-3.5 max-w-[160px]"><span className="text-xs line-clamp-2" style={{ color: 'var(--muted-fg)' }} title={r.risk_trigger}>{r.risk_trigger || '—'}</span></td>
               <td className="px-3 py-3.5 text-center"><span className="text-sm font-semibold" style={{ color: 'var(--foreground)' }}>{r.probability ?? '—'}</span></td>
               <td className="px-3 py-3.5 text-center"><span className="text-sm font-semibold" style={{ color: 'var(--foreground)' }}>{mImp}</span></td>
               <td className="px-3 py-3.5"><ScoreChip score={r.inherent_score ?? (r.probability ?? 3) * mImp} level={level} /></td>
@@ -364,7 +366,7 @@ export function InfoSecRiskClient() {
                 : <span className="text-xs" style={{ color: 'var(--muted-fg)' }}>—</span>}</td>
               <td className="px-3 py-3.5"><ScoreChip score={r.residual_score ?? (r.residual_probability ?? 2) * (r.residual_impact ?? 2)} level={resLevel} /></td>
               <td className="px-3 py-3.5"><span className="text-xs whitespace-nowrap" style={{ color: r.deadline ? 'var(--foreground)' : 'var(--muted-fg)' }}>
-                {r.deadline ? new Date(r.deadline).toLocaleDateString('az-AZ') : '—'}</span></td>
+                {r.deadline ? new Date(r.deadline).toLocaleDateString('en-GB') : '—'}</span></td>
               <td className="px-3 py-3.5 max-w-[140px]"><span className="text-xs" style={{ color: r.responsible_structure ? 'var(--foreground)' : 'var(--muted-fg)' }}>{r.responsible_structure || '—'}</span></td>
               <td className="px-3 py-3.5"><span className="text-xs whitespace-nowrap" style={{ color: r.responsible_person ? 'var(--foreground)' : 'var(--muted-fg)' }}>{r.responsible_person || '—'}</span></td>
               <td className="px-3 py-3.5" onClick={e => e.stopPropagation()}>

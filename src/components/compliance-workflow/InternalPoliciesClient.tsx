@@ -21,8 +21,8 @@ const POLICY_EXPORT_COLUMNS: ExportColumn<InternalPolicy>[] = [
   { key: 'version', label: 'Version', value: p => p.version },
   { key: 'document_number', label: 'Document №', value: p => p.document_number ?? '' },
   { key: 'status', label: 'Status', value: p => p.status },
-  { key: 'publish_time', label: 'Published Date', value: p => p.publish_time ? new Date(p.publish_time).toLocaleDateString('az-AZ') : '' },
-  { key: 'validity_period', label: 'Validity Period', value: p => p.validity_period ? new Date(p.validity_period).toLocaleDateString('az-AZ') : '' },
+  { key: 'publish_time', label: 'Published Date', value: p => p.publish_time ? new Date(p.publish_time).toLocaleDateString('en-GB') : '' },
+  { key: 'validity_period', label: 'Validity Period', value: p => p.validity_period ? new Date(p.validity_period).toLocaleDateString('en-GB') : '' },
   { key: 'responsible_structure', label: 'Structure', value: p => p.responsible_structure ?? '' },
   { key: 'responsible_person', label: 'Responsible', value: p => p.responsible_person ?? '' },
 ]
@@ -290,8 +290,8 @@ export function InternalPoliciesClient() {
               <td className="px-3 py-3.5"><span className="text-xs whitespace-nowrap" style={{ color: p.responsible_person ? 'var(--foreground)' : 'var(--muted-fg)' }}>{p.responsible_person || '—'}</span></td>
               <td className="px-3 py-3.5"><span className="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-sky-500/12 text-sky-600">v{p.version}</span></td>
               <td className="px-3 py-3.5"><span className="text-xs whitespace-nowrap" style={{ color: p.document_number ? 'var(--foreground)' : 'var(--muted-fg)' }}>{p.document_number || '—'}</span></td>
-              <td className="px-3 py-3.5"><span className="text-xs whitespace-nowrap" style={{ color: p.publish_time ? 'var(--foreground)' : 'var(--muted-fg)' }}>{p.publish_time ? new Date(p.publish_time).toLocaleDateString('az-AZ') : '—'}</span></td>
-              <td className="px-3 py-3.5"><span className="text-xs whitespace-nowrap" style={{ color: p.validity_period ? 'var(--foreground)' : 'var(--muted-fg)' }}>{p.validity_period ? new Date(p.validity_period).toLocaleDateString('az-AZ') : '—'}</span></td>
+              <td className="px-3 py-3.5"><span className="text-xs whitespace-nowrap" style={{ color: p.publish_time ? 'var(--foreground)' : 'var(--muted-fg)' }}>{p.publish_time ? new Date(p.publish_time).toLocaleDateString('en-GB') : '—'}</span></td>
+              <td className="px-3 py-3.5"><span className="text-xs whitespace-nowrap" style={{ color: p.validity_period ? 'var(--foreground)' : 'var(--muted-fg)' }}>{p.validity_period ? new Date(p.validity_period).toLocaleDateString('en-GB') : '—'}</span></td>
               <td className="px-3 py-3.5"><span className={cn('inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold', st.cls)}>{st.label}</span></td>
               <td className="px-3 py-3.5" onClick={e => e.stopPropagation()}>
                 <div className="relative inline-block">

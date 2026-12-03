@@ -146,7 +146,7 @@ export function calculateRiskGap(residualLevel: RiskLevel, targetLevel: string |
 
 // Residual matrix — verbatim from Excel "Qalıq Risk" table.
 // Rows: control rating (strong=1 … weak=5). Cols: inherent level (minimal..critical).
-// Residual "critical" is displayed as "Çox Yüksək" (see residualLevelWord).
+// Residual "critical" is displayed as "Very High" (see residualLevelWord).
 const RESIDUAL_MATRIX: Record<ControlRating, RiskLevel[]> = {
   // inherent:        minimal     low         medium      high        critical
   strong:            ['minimal', 'minimal', 'low',      'low',      'medium'],

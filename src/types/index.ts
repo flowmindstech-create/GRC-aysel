@@ -1294,18 +1294,24 @@ export interface ComplianceRisk {
   requirement?: string         // sərbəst mətn (öhdəlik seçilməyəndə)
   risk_description: string
   likelihood?: number          // 1-5
-  impact?: number              // 1-5
+  impact?: number              // 1-5 — overall impact (max of impacts)
+  impacts?: Record<string, number> // IMPACT_DOMAINS key → 1-5
   inherent_score?: number      // likelihood × impact (avto)
   risk_trigger?: string
   control_id?: string          // related control (Control Library)
   mitigation_plan?: string
   treatment_plan?: string      // risk treatment plan
+  interested_party?: string
+  bureau_expectation?: string  // Compulsory Insurance Bureau's expectation
+  party_expectation?: string   // the interested party's expectation
+  party_type?: 'internal' | 'external'
+  process_id?: string          // related business process
   created_at: string
   updated_at: string
 }
 
 // ── Information Security Risk Register (phase 42) — Risk Register tab 3 ──────
-// Impact 9 mövcud RCSA təsir ölçüsü üzrə daxil edilir (IMPACT_DOMAINS);
+// Impact 8 mövcud RCSA təsir ölçüsü üzrə daxil edilir (IMPACT_DOMAINS);
 // inherent = probability × max(impacts). Deadline/responsible sahələri yalnız
 // yaradılanda təyin olunur — redaktədə kilidli.
 export interface InfoSecRisk {

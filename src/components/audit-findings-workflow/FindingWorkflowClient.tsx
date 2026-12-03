@@ -7,6 +7,7 @@ import { dbExt } from '@/lib/db-extensions'
 import { db } from '@/lib/db'
 import type { AuditFindingWorkflow, AuditFinding, Audit } from '@/types'
 import { cn } from '@/lib/utils'
+import { levelLabel } from '@/lib/labels'
 import {
   Search, Clock, AlertTriangle, CheckCircle2, Activity,
   Layers, Plus, ExternalLink, FileSearch,
@@ -74,7 +75,7 @@ function WorkflowCard({ wf, onClick }: { wf: AuditFindingWorkflow; onClick: () =
         </div>
         {wf.finding_severity && (
           <span className={cn('shrink-0 px-2 py-0.5 rounded-full text-[10px] font-semibold capitalize', SEVERITY_COLOR[wf.finding_severity])}>
-            {wf.finding_severity}
+            {levelLabel(wf.finding_severity)}
           </span>
         )}
       </div>
@@ -287,7 +288,7 @@ export function FindingWorkflowClient() {
                       style={{ borderColor: selectedFinding?.id === f.id ? 'rgba(14,165,233,0.4)' : 'var(--border)' }}
                     >
                       <span className={cn('shrink-0 mt-0.5 px-1.5 py-0.5 rounded text-[10px] font-semibold capitalize', SEVERITY_COLOR[f.severity])}>
-                        {f.severity}
+                        {levelLabel(f.severity)}
                       </span>
                       <span className="text-xs" style={{ color: 'var(--foreground)' }}>{f.title}</span>
                     </button>

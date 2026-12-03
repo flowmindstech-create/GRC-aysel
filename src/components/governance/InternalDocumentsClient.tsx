@@ -18,7 +18,7 @@ const DOC_EXPORT_COLUMNS: ExportColumn<InternalDocument>[] = [
   { key: 'doc_type', label: 'Type', value: d => d.doc_type },
   { key: 'doc_number', label: 'Number', value: d => d.doc_number ?? '' },
   { key: 'version', label: 'Version', value: d => d.version },
-  { key: 'effective_date', label: 'Effective Date', value: d => d.effective_date ? new Date(d.effective_date).toLocaleDateString('az-AZ') : '' },
+  { key: 'effective_date', label: 'Effective Date', value: d => d.effective_date ? new Date(d.effective_date).toLocaleDateString('en-GB') : '' },
   { key: 'approved_by', label: 'Approver', value: d => d.approved_by ?? '' },
   { key: 'author_dept', label: 'Prepared by Structure', value: d => d.author_dept ?? '' },
 ]
@@ -275,7 +275,7 @@ export function InternalDocumentsClient() {
                     <td className="px-3 py-3.5"><span className="text-xs whitespace-nowrap" style={{ color: d.doc_number ? 'var(--foreground)' : 'var(--muted-fg)' }}>{d.doc_number || '—'}</span></td>
                     <td className="px-3 py-3.5"><span className="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-sky-500/12 text-sky-400">v{d.version}</span></td>
                     <td className="px-3 py-3.5"><span className="text-xs whitespace-nowrap" style={{ color: d.effective_date ? 'var(--foreground)' : 'var(--muted-fg)' }}>
-                      {d.effective_date ? new Date(d.effective_date).toLocaleDateString('az-AZ') : '—'}</span></td>
+                      {d.effective_date ? new Date(d.effective_date).toLocaleDateString('en-GB') : '—'}</span></td>
                     <td className="px-3 py-3.5"><span className="text-xs whitespace-nowrap" style={{ color: d.approved_by ? 'var(--foreground)' : 'var(--muted-fg)' }}>{d.approved_by || '—'}</span></td>
                     <td className="px-3 py-3.5 max-w-[170px]"><span className="text-xs" style={{ color: d.author_dept ? 'var(--foreground)' : 'var(--muted-fg)' }}>{d.author_dept || '—'}</span></td>
                     <td className="px-3 py-3.5 max-w-[190px]">
@@ -301,7 +301,7 @@ export function InternalDocumentsClient() {
                               <Edit className="w-3.5 h-3.5" /> Edit
                             </button>}
                             {can('delete') && <button onClick={() => handleDelete(d.id)} className="w-full flex items-center gap-2 px-3 py-2 text-sm hover:bg-red-50 dark:hover:bg-red-900/20 text-left text-red-500">
-                              <Trash2 className="w-3.5 h-3.5" /> Sil
+                              <Trash2 className="w-3.5 h-3.5" /> Delete
                             </button>}
                           </div>
                         )}

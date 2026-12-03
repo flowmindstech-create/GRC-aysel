@@ -396,10 +396,16 @@ export const dbExt = {
         ...sanitized,
         obligation_id: sanitized.obligation_id || null,
         control_id: sanitized.control_id || null,
+        process_id: sanitized.process_id || null,
+        interested_party: sanitized.interested_party ?? null,
+        bureau_expectation: sanitized.bureau_expectation ?? null,
+        party_expectation: sanitized.party_expectation ?? null,
+        party_type: sanitized.party_type ?? null,
       }
       const { data, error } = await createClient().from('compliance_risks').upsert(payload).select().single()
-      if (error) console.error('Supabase saveComplianceRisk error:', error)
-      if (!error && data) return data as ComplianceRisk
+      // Never fall back to localStorage here: a failed save must not look successful.
+      if (error) throw error
+      return data as ComplianceRisk
     }
     const all = getLocal<ComplianceRisk[]>('compliance_risks', [])
     const idx = all.findIndex(r => r.id === sanitized.id)
@@ -617,7 +623,7 @@ export const dbExt = {
         .from('monte_carlo_runs').insert(sanitized).select().single()
       if (error) console.error('Supabase saveMonteCarloRun error:', error)
       if (!error && data) return data as MonteCarloRun
-      throw error ?? new Error('Simulyasiya yadda saxlanmadı')
+      throw error ?? new Error('Simulation could not be saved')
     }
     const all = getLocal<MonteCarloRun[]>('monte_carlo_runs', [])
     all.unshift(sanitized)

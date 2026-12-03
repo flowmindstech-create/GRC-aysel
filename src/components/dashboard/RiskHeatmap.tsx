@@ -17,7 +17,7 @@ const LEVEL_STYLES: { level: RiskLevel; label: string; cell: string; dot: string
   { level: 'low',      label: 'Low',      cell: 'bg-risk-low text-white',         dot: 'bg-risk-low' },
   { level: 'medium',   label: 'Medium',   cell: 'bg-risk-medium text-slate-900',  dot: 'bg-risk-medium' },
   { level: 'high',     label: 'High',     cell: 'bg-risk-high text-white',        dot: 'bg-risk-high' },
-  { level: 'critical', label: 'Critical', cell: 'bg-risk-critical text-white',    dot: 'bg-risk-critical' },
+  { level: 'critical', label: 'Very High', cell: 'bg-risk-critical text-white',    dot: 'bg-risk-critical' },
 ]
 
 const AXIS = [1, 2, 3, 4, 5]

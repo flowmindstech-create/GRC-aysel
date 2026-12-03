@@ -17,12 +17,12 @@ import type { ExportColumn } from '@/lib/export'
 const PROCESS_EXPORT_COLUMNS: ExportColumn<Process>[] = [
   { key: 'code', label: 'Code', value: p => p.code },
   { key: 'name', label: 'Process', value: p => p.name },
-  { key: 'owner_dept', label: 'Sahib struktur', value: p => p.owner_dept ?? '' },
+  { key: 'owner_dept', label: 'Owner Structure', value: p => p.owner_dept ?? '' },
   { key: 'owner_name', label: 'Owner', value: p => p.owner_name ?? '' },
   { key: 'status', label: 'Status', value: p => p.status ?? '' },
-  { key: 'criticality', label: 'Kritiklik', value: p => p.criticality ?? '' },
+  { key: 'criticality', label: 'Criticality', value: p => p.criticality ? CRIT_CFG[p.criticality].label : '' },
   { key: 'automation', label: 'Automation', value: p => p.automation ?? '' },
-  { key: 'maturity', label: 'Yetkinlik', value: p => p.maturity ?? '' },
+  { key: 'maturity', label: 'Maturity', value: p => p.maturity ?? '' },
   { key: 'sub_processes', label: 'Sub-processes', value: p => (p.sub_processes ?? []).join('; ') },
 ]
 
@@ -36,7 +36,7 @@ const CRIT_CFG: Record<ObligationCriticality, { label: string; cls: string }> = 
   low:      { label: 'Low',      cls: 'bg-emerald-500/15 text-emerald-400' },
   medium:   { label: 'Medium',   cls: 'bg-amber-500/15 text-amber-400' },
   high:     { label: 'High',     cls: 'bg-orange-500/15 text-orange-400' },
-  critical: { label: 'Critical', cls: 'bg-red-500/15 text-red-400' },
+  critical: { label: 'Very High', cls: 'bg-red-500/15 text-red-400' },
 }
 type ProcessAutomation = 'manual' | 'automated' | 'hybrid'
 export const AUTO_CFG: Record<ProcessAutomation, { label: string; cls: string }> = {

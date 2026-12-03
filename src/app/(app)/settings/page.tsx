@@ -243,7 +243,7 @@ export default function SettingsPage() {
                   <h3 className="text-sm font-semibold mb-5" style={{ color: 'var(--foreground)' }}>Notification Preferences</h3>
                   <div className="space-y-4">
                     {[
-                      { label: 'Critical Risk Alerts',  desc: 'Get notified when a critical risk is created or escalated' },
+                      { label: 'Very High Risk Alerts',  desc: 'Get notified when a very high risk is created or escalated' },
                       { label: 'Incident Reports',      desc: 'Receive updates on open incidents assigned to you' },
                       { label: 'Compliance Deadlines',  desc: 'Reminders 7 days before control review deadlines' },
                       { label: 'Weekly Risk Digest',    desc: 'Summary email of all risk activity each Monday' },

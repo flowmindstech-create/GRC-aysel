@@ -6,6 +6,7 @@ import { db } from '@/lib/db'
 import { dbExt } from '@/lib/db-extensions'
 import type { ComplianceObligation, ObligationStatus, ObligationSource, ObligationCriticality, ObligationType, Risk } from '@/types'
 import { cn } from '@/lib/utils'
+import { levelLabel } from '@/lib/labels'
 import { ObligationFormDialog } from './ObligationFormDialog'
 import { ObligationDetailSheet } from './ObligationDetailSheet'
 import { ExportMenu } from '@/components/shared/ExportMenu'
@@ -17,11 +18,11 @@ const OBLIGATION_EXPORT_COLUMNS: ExportColumn<ComplianceObligation>[] = [
   { key: 'title', label: 'Obligation', value: o => o.title },
   { key: 'source', label: 'Source', value: o => o.source },
   { key: 'regulator', label: 'Regulator', value: o => o.regulator ?? '' },
-  { key: 'criticality', label: 'Kritiklik', value: o => o.criticality },
+  { key: 'criticality', label: 'Criticality', value: o => levelLabel(o.criticality) },
   { key: 'status', label: 'Status', value: o => o.status },
   { key: 'accountable_owner', label: 'Responsible', value: o => o.accountable_owner ?? '' },
   { key: 'responsible_structure', label: 'Structure', value: o => o.responsible_structure ?? '' },
-  { key: 'next_review_date', label: 'Next Review', value: o => o.next_review_date ? new Date(o.next_review_date).toLocaleDateString('az-AZ') : '' },
+  { key: 'next_review_date', label: 'Next Review', value: o => o.next_review_date ? new Date(o.next_review_date).toLocaleDateString('en-GB') : '' },
 ]
 import {
   Plus, Search, MoreHorizontal, Edit, Trash2, Eye,
@@ -46,7 +47,7 @@ const CRITICALITY_CONFIG: Record<ObligationCriticality, { label: string; classes
   low:      { label: 'Low',      classes: 'bg-emerald-500/15 text-emerald-400' },
   medium:   { label: 'Medium',   classes: 'bg-amber-500/15 text-amber-400' },
   high:     { label: 'High',     classes: 'bg-orange-500/15 text-orange-400' },
-  critical: { label: 'Critical', classes: 'bg-red-500/15 text-red-400' },
+  critical: { label: 'Very High', classes: 'bg-red-500/15 text-red-400' },
 }
 
 const TYPE_CONFIG: Record<ObligationType, { label: string; classes: string }> = {

@@ -110,7 +110,7 @@ export default function LandingPage() {
             <div className="h-32 rounded-xl p-3" style={{ background: 'var(--muted)' }}>
               <p className="text-xs font-semibold mb-2" style={{ color: 'var(--muted-fg)' }}>Priority Risks</p>
               <div className="space-y-2">
-                {['Critical: SQL Injection found', 'Warning: Phishing spike detected'].map((t, i) => (
+                {['Very High: SQL Injection found', 'Warning: Phishing spike detected'].map((t, i) => (
                   <div key={i} className="flex items-start gap-2">
                     <div className={`w-1.5 h-1.5 rounded-full mt-1 shrink-0 ${i === 0 ? 'bg-red-500' : 'bg-orange-500'}`} />
                     <p className="text-[11px]" style={{ color: 'var(--muted-fg)' }}>{t}</p>

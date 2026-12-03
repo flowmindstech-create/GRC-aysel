@@ -15,6 +15,7 @@ import {
   AlertTriangle, CheckCircle2, Clock, FileText,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { levelLabel } from '@/lib/labels'
 import { AuditFormDialog } from './AuditFormDialog'
 import { FindingFormDialog } from './FindingFormDialog'
 
@@ -173,7 +174,7 @@ export function AuditList() {
                             <div className="flex-1">
                               <div className="flex items-center gap-2 mb-1">
                                 <span className={cn('text-[10px] font-semibold px-2 py-0.5 rounded-full capitalize', findingSeverityColor[finding.severity])}>
-                                  {finding.severity}
+                                  {levelLabel(finding.severity)}
                                 </span>
                                 <p className="text-xs font-semibold" style={{ color: 'var(--foreground)' }}>{finding.title}</p>
                               </div>

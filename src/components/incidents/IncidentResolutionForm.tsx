@@ -143,7 +143,7 @@ export function IncidentResolutionForm({ data, onChange }: Props) {
           className="w-full px-2 py-1.5 rounded-lg text-xs outline-none" style={cardInput} />
         {maxDueDate && (
           <p className="text-[10px] mt-0.5" style={{ color: 'var(--muted-fg)' }}>
-            SLA limiti: {new Date(maxDueDate).toLocaleDateString('az-AZ')}
+            SLA limit: {new Date(maxDueDate).toLocaleDateString('en-GB')}
           </p>
         )}
       </div>
@@ -217,7 +217,7 @@ export function IncidentResolutionForm({ data, onChange }: Props) {
               <div className="space-y-2">
                 <div>
                   <label className="text-[10px] font-medium flex items-center gap-1 mb-1" style={{ color: 'var(--muted-fg)' }}>
-                    <Lock className="w-3 h-3" /> Cari Kontrol (investigation-dan avtomatik)
+                    <Lock className="w-3 h-3" /> Current Control (automatic from investigation)
                   </label>
                   {inheritedControl ? (
                     <div className="px-2.5 py-1.5 rounded-lg text-xs font-medium" style={{ ...cardInput, opacity: 0.85 }}>

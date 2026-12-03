@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react'
 import { TopNav } from '@/components/layout/TopNav'
 import { db } from '@/lib/db'
 import type { Risk, Control, GRCIntakeItem, GRCIntakeStep, GRCIntakeType } from '@/types'
+import { levelLabel } from '@/lib/labels'
 import { RISK_CATEGORIES } from '@/lib/risk-categories'
 import { toast } from 'sonner'
 import { motion, AnimatePresence } from 'framer-motion'
@@ -707,7 +708,7 @@ export default function WorkflowsPage() {
                             </div>
                             <div className="text-right">
                               <span className="font-black text-base text-rose-400">{inhLikelihood * inhImpact} / 25</span>
-                              <p className="text-xs font-black uppercase text-rose-500 mt-0.5">{calculateInherentLevel(inhLikelihood, inhImpact)}</p>
+                              <p className="text-xs font-black uppercase text-rose-500 mt-0.5">{levelLabel(calculateInherentLevel(inhLikelihood, inhImpact))}</p>
                             </div>
                           </div>
 
@@ -779,11 +780,11 @@ export default function WorkflowsPage() {
                                 className="w-full py-1 bg-transparent cursor-pointer"
                               />
                               <p className="text-[10px] text-slate-500 leading-snug">
-                                {designCompliance === 1 && "Critical risks fully covered; design proportional to risk; standards met. Preventive/immediate."}
+                                {designCompliance === 1 && "Very high risks fully covered; design proportional to risk; standards met. Preventive/immediate."}
                                 {designCompliance === 2 && "Risk-based approach, ~90% coverage. Minimal gaps. Mostly timely."}
                                 {designCompliance === 3 && "Covers 50-89% of risks, but some design gaps exist. Notable latency."}
                                 {designCompliance === 4 && "Covers only 25-49% of risks; design does not cover map. Execution is reactive/unstable."}
-                                {designCompliance === 5 && "Covers 0-24% of risks; critical design gaps. Control not timely/applied."}
+                                {designCompliance === 5 && "Covers 0-24% of risks; major design gaps. Control not timely/applied."}
                               </p>
                             </div>
 
@@ -917,17 +918,17 @@ export default function WorkflowsPage() {
                       {selectedRisk.workflow_step === 'assessed_residual' && (
                         <div className="space-y-4">
                           <div className="text-xs space-y-1.5 p-3 rounded-lg bg-black/10 border border-white/5 text-slate-400">
-                            <p>Inherent Risk Level: <strong className="text-rose-400 capitalize">{calculateInherentLevel(selectedRisk.inherent_likelihood || 3, selectedRisk.inherent_impact || 3)}</strong></p>
+                            <p>Inherent Risk Level: <strong className="text-rose-400 capitalize">{levelLabel(calculateInherentLevel(selectedRisk.inherent_likelihood || 3, selectedRisk.inherent_impact || 3))}</strong></p>
                             <p>Control Effectiveness: <strong className="text-sky-400 capitalize">{selectedRisk.control_effectiveness || 'adequate'}</strong></p>
                           </div>
 
                           <div className="p-4 bg-sky-500/10 rounded-xl border border-sky-500/20 text-center">
                             <p className="text-[10px] font-bold text-sky-400 uppercase tracking-widest">Computed Residual Risk Level</p>
                             <p className="text-2xl font-black text-white capitalize mt-1.5">
-                              {calculateResidualLevel(
+                              {levelLabel(calculateResidualLevel(
                                 calculateInherentLevel(selectedRisk.inherent_likelihood || 3, selectedRisk.inherent_impact || 3),
                                 (selectedRisk.control_effectiveness || 'adequate') as any
-                              )}
+                              ))}
                             </p>
                             <p className="text-[10px] text-slate-400 mt-1">Automatically computed from the 5x5 policy lookup table.</p>
                           </div>
@@ -967,7 +968,7 @@ export default function WorkflowsPage() {
                             <p className="text-xs text-slate-300">Review final residual risk rating and configure the organization's target appetite level:</p>
                             
                             <div className="p-3 bg-black/10 border border-white/5 rounded-xl space-y-2 text-xs">
-                              <p className="flex justify-between text-slate-400">Residual Risk: <strong className="text-white capitalize">{residualLvl}</strong></p>
+                              <p className="flex justify-between text-slate-400">Residual Risk: <strong className="text-white capitalize">{levelLabel(residualLvl)}</strong></p>
                               <div className="flex justify-between items-center text-slate-400">
                                 <span>Target Appetite Level:</span>
                                 <select
@@ -978,7 +979,7 @@ export default function WorkflowsPage() {
                                   <option value="low">Low</option>
                                   <option value="medium">Medium</option>
                                   <option value="high">High</option>
-                                  <option value="critical">Critical</option>
+                                  <option value="critical">Very High</option>
                                 </select>
                               </div>
                             </div>

@@ -2,7 +2,7 @@
 
 import type { KRIItem, KCIItem, KPIItem, Control } from '@/types'
 import { CATEGORY_LABELS } from '@/lib/risk-categories'
-import { monitoringStatusAz, effectivenessAz, frequencyAz } from '@/lib/labels'
+import { monitoringStatusLabel, effectivenessLabel, frequencyLabel } from '@/lib/labels'
 import { RegisterTable, Mono, Muted, Name, StatusPill } from './RegisterTable'
 import type { RegisterColumn, RegisterGroup } from './RegisterTable'
 
@@ -29,7 +29,7 @@ const STATUS_RGB: Record<string, string> = {
 const TRAFFIC = new Set(['green', 'amber', 'red'])
 const pill = (s?: string) => {
   if (!s) return DASH
-  const label = TRAFFIC.has(s) ? monitoringStatusAz(s) : effectivenessAz(s)
+  const label = TRAFFIC.has(s) ? monitoringStatusLabel(s) : effectivenessLabel(s)
   return <StatusPill label={label} rgb={STATUS_RGB[s] ?? '113,113,122'} />
 }
 
@@ -49,7 +49,7 @@ export function KriRegister({ rows }: { rows: KRIItem[] }) {
         : DASH },
     { key: 'name', label: 'Indicator', value: r => <Name title={r.name} sub={r.kri_id} /> },
     { key: 'formula', label: 'Formula', wide: true, value: r => txt(r.formula) },
-    { key: 'freq', label: 'Frequency', value: r => capText(frequencyAz(r.frequency)) },
+    { key: 'freq', label: 'Frequency', value: r => capText(frequencyLabel(r.frequency)) },
     { key: 'unit', label: 'Unit', value: r => r.unit ? <span className="text-xs whitespace-nowrap" style={{ color: 'var(--muted-fg)' }}>{r.unit}</span> : DASH },
   ]
 
@@ -91,7 +91,7 @@ export function KciRegister({ rows, controls = [] }: { rows: KCIItem[]; controls
     { key: 'type', label: 'Control Type', value: r => r.control_type
         ? <span className="text-[11px] capitalize whitespace-nowrap" style={{ color: 'var(--muted-fg)' }}>{r.control_type}</span> : DASH },
     { key: 'method', label: 'Test Method', value: r => capText(r.test_method) },
-    { key: 'freq', label: 'Frequency', value: r => capText(frequencyAz(r.frequency)) },
+    { key: 'freq', label: 'Frequency', value: r => capText(frequencyLabel(r.frequency)) },
   ]
 
   const groups: RegisterGroup<KCIItem>[] = [
@@ -111,7 +111,7 @@ export function KciRegister({ rows, controls = [] }: { rows: KCIItem[]; controls
     { key: 'status', label: 'Status', value: r => pill(r.current_status) },
     { key: 'src', label: 'Evidence Source', value: r => txt(r.evidence_source) },
     { key: 'last', label: 'Last Test', value: r => r.last_test_date
-        ? <Mono color="var(--muted-fg)">{new Date(r.last_test_date).toLocaleDateString('az-AZ')}</Mono> : DASH },
+        ? <Mono color="var(--muted-fg)">{new Date(r.last_test_date).toLocaleDateString('en-GB')}</Mono> : DASH },
   ]
 
   return <RegisterTable rows={rows} rowKey={r => r.id} lead={lead} groups={groups} trail={trail}
@@ -125,7 +125,7 @@ export function KpiRegister({ rows }: { rows: KPIItem[] }) {
     { key: 'name', label: 'Indicator', value: r => <Name title={r.name} sub={r.related_process} /> },
     { key: 'desc', label: 'Description', wide: true, value: r => txt(r.description) },
     { key: 'formula', label: 'Formula', wide: true, value: r => txt(r.formula) },
-    { key: 'freq', label: 'Frequency', value: r => capText(frequencyAz(r.frequency)) },
+    { key: 'freq', label: 'Frequency', value: r => capText(frequencyLabel(r.frequency)) },
   ]
 
   const groups: RegisterGroup<KPIItem>[] = [
@@ -145,7 +145,7 @@ export function KpiRegister({ rows }: { rows: KPIItem[] }) {
     { key: 'status', label: 'Status', value: r => pill(r.performance_status) },
     { key: 'sla', label: 'SLA Target', value: r => txt(r.sla_target) },
     { key: 'review', label: 'Next Review', value: r => r.next_review_date
-        ? <Mono color="var(--muted-fg)">{new Date(r.next_review_date).toLocaleDateString('az-AZ')}</Mono> : DASH },
+        ? <Mono color="var(--muted-fg)">{new Date(r.next_review_date).toLocaleDateString('en-GB')}</Mono> : DASH },
   ]
 
   return <RegisterTable rows={rows} rowKey={r => r.id} lead={lead} groups={groups} trail={trail}

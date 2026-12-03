@@ -58,7 +58,7 @@ export default function LoginPage() {
     if (envMissing && !isLocalHost()) {
       // Produksiyada səssizcə demo-ya düşmək təhlükəlidir: parol yoxlanmır və
       // real data əvəzinə mock görünür. Bunun yerinə açıq şəkildə dayanırıq.
-      setAuthError('Server konfiqurasiyası çatışmır (Supabase env dəyişənləri). Sistem administratoruna müraciət edin.')
+      setAuthError('Server configuration is missing. Please contact your system administrator.')
       setLoading(false)
       return
     }

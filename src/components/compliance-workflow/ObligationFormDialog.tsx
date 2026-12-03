@@ -35,7 +35,7 @@ const CRITICALITIES: { value: ObligationCriticality; label: string }[] = [
   { value: 'low',      label: 'Low (2)' },
   { value: 'medium',   label: 'Medium (3)' },
   { value: 'high',     label: 'High (4)' },
-  { value: 'critical', label: 'Critical (5)' },
+  { value: 'critical', label: 'Very High (5)' },
 ]
 
 const OBLIGATION_TYPES: { value: ObligationType; label: string }[] = [

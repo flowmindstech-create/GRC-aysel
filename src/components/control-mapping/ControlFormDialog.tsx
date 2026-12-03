@@ -12,7 +12,7 @@ import { usePermissions } from '@/hooks/usePermissions'
 
 const TYPES: ControlType[] = ['preventive', 'detective', 'corrective', 'directive']
 const FREQS: ExecutionFrequency[] = ['continuous', 'daily', 'weekly', 'monthly', 'quarterly', 'annual', 'ad_hoc']
-const COMPLIANCE_FRAMEWORKS: ControlFramework[] = ['iso27001', 'soc2', 'gdpr', 'pci_dss']
+const COMPLIANCE_FRAMEWORKS: ControlFramework[] = ['iso27001', 'pci_dss']
 
 interface Props {
   control: Control | null
@@ -86,11 +86,11 @@ export function ControlFormDialog({ control, existing, onClose, onSave }: Props)
         <div className="overflow-y-auto flex-1 p-6 space-y-4">
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-[11px] font-bold mb-1.5" style={{ color: 'var(--foreground)' }}>Kontrol ID</label>
+              <label className="block text-[11px] font-bold mb-1.5" style={{ color: 'var(--foreground)' }}>Control ID</label>
               <input value={form.control_id} onChange={(e) => set({ control_id: e.target.value })} className={cn(inputCls, 'font-mono')} style={sty} />
             </div>
             <div>
-              <label className="block text-[11px] font-bold mb-1.5" style={{ color: 'var(--foreground)' }}>Kontrol tipi</label>
+              <label className="block text-[11px] font-bold mb-1.5" style={{ color: 'var(--foreground)' }}>Control type</label>
               <select value={form.control_type ?? 'preventive'} onChange={(e) => set({ control_type: e.target.value as ControlType })} className={inputCls} style={sty}>
                 {TYPES.map((t) => <option key={t} value={t}>{t}</option>)}
               </select>
@@ -109,7 +109,7 @@ export function ControlFormDialog({ control, existing, onClose, onSave }: Props)
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-[11px] font-bold mb-1.5" style={{ color: 'var(--foreground)' }}>Kontrol sahibi</label>
+              <label className="block text-[11px] font-bold mb-1.5" style={{ color: 'var(--foreground)' }}>Control owner</label>
               <select value={form.owner_id ?? ''} onChange={(e) => set({ owner_id: e.target.value || undefined })} className={inputCls} style={sty}>
                 <option value="">— Unassigned —</option>
                 {profiles.map((p) => <option key={p.id} value={p.id}>{p.full_name}</option>)}
@@ -139,7 +139,7 @@ export function ControlFormDialog({ control, existing, onClose, onSave }: Props)
                 {COMPLIANCE_FRAMEWORKS.map((f) => <option key={f} value={f}>{f.toUpperCase()}</option>)}
               </select>
             ) : (
-              <span className="text-[11px] text-slate-500">Custom (non-compliance) kontrol</span>
+              <span className="text-[11px] text-slate-500">Custom (non-compliance) control</span>
             )}
           </div>
         </div>

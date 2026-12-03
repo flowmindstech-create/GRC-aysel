@@ -23,7 +23,7 @@ const EFF_DOT = (e?: string) =>
   e === 'effective' ? '#34d399' : e === 'partially_effective' ? '#fbbf24' : e === 'ineffective' ? '#f87171' : 'var(--muted-fg)'
 const EFF_LABEL = (e?: string) =>
   e === 'effective' ? 'Effective' : e === 'partially_effective' ? 'Partially' : e === 'ineffective' ? 'Ineffective' : 'Not Tested'
-const fmtDate = (d?: string | null) => d ? new Date(d).toLocaleDateString('az-AZ') : '—'
+const fmtDate = (d?: string | null) => d ? new Date(d).toLocaleDateString('en-GB') : '—'
 
 const EXPORT_COLUMNS: ExportColumn<Control>[] = [
   { key: 'control_id', label: 'Code', value: c => c.control_id },
@@ -37,7 +37,7 @@ const EXPORT_COLUMNS: ExportColumn<Control>[] = [
   { key: 'effectiveness_score', label: 'Last efficiency rate', value: c => c.effectiveness_score != null ? Number(c.effectiveness_score).toFixed(2) : '' },
   { key: 'design_score', label: 'Design score', value: c => c.design_score != null ? Number(c.design_score).toFixed(2) : '' },
   { key: 'implementation_score', label: 'Implementation score', value: c => c.implementation_score != null ? Number(c.implementation_score).toFixed(2) : '' },
-  { key: 'status', label: 'Status', value: c => c.approval_status === 'pending_review' ? 'Pending' : 'Aktiv' },
+  { key: 'status', label: 'Status', value: c => c.approval_status === 'pending_review' ? 'Pending' : 'Active' },
 ]
 
 export function ControlsClient() {
@@ -116,7 +116,7 @@ export function ControlsClient() {
         title: `Control failure: ${simCtrl.control_id}`,
         description: `Control "${simCtrl.title}" failed.${broken ? ` Affected obligations: ${broken}.` : ''}`,
         severity: 'high', status: 'open', workflow_stage: 'intake',
-        incident_category: 'Nəzarətin işləməməsi', control_id: simCtrl.id,
+        incident_category: 'Control failure', control_id: simCtrl.id,
         compliance_obligation_id: brokenObligations[0]?.id,
         created_at: now, updated_at: now,
       } as Incident)

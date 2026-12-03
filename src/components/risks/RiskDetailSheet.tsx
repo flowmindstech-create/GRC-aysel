@@ -4,6 +4,9 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { X, FileText, User, Calendar, Tag, Clock, Database, RefreshCw, Send, ExternalLink } from 'lucide-react'
 import type { Risk } from '@/types'
 import { categoryLabel } from '@/lib/risk-categories'
+import { levelLabel } from '@/lib/labels'
+import { IMPACT_DOMAINS, riskImpacts } from '@/lib/rcsa-methodology'
+import { OverallImpact } from './OverallImpact'
 import { RiskLevelBadge, RiskStatusBadge } from '@/components/shared/Badges'
 import { formatDistanceToNow, format } from 'date-fns'
 import { useState, useEffect } from 'react'
@@ -25,6 +28,7 @@ export function RiskDetailSheet({ risk, onClose, onUpdate, onEdit }: Props) {
   const [newComment, setNewComment] = useState('')
   const [submittingComment, setSubmittingComment] = useState(false)
 
+  const impacts = riskImpacts(risk)
   const score = risk.likelihood * risk.impact
   const scoreColor =
     score >= 16 ? '#ef4444' : score >= 9 ? '#f97316' : score >= 4 ? '#eab308' : '#22c55e'
@@ -131,7 +135,7 @@ export function RiskDetailSheet({ risk, onClose, onUpdate, onEdit }: Props) {
                   <div key={t.id} className="pt-1.5">
                     <p className="text-[11px] font-semibold text-slate-200">⚡ {ti + 1}. {t.description || '—'}</p>
                     <div className="pl-4 mt-1 space-y-1">
-                      {t.controls.length === 0 && <p className="text-[10px] text-amber-400">control yoxdur</p>}
+                      {t.controls.length === 0 && <p className="text-[10px] text-amber-400">no control</p>}
                       {t.controls.map((c) => (
                         <div key={c.id} className="flex items-center justify-between gap-2">
                           <span className="text-[11px]" style={{ color: 'var(--muted-fg)' }}>• {c.description || '—'}</span>
@@ -152,35 +156,16 @@ export function RiskDetailSheet({ risk, onClose, onUpdate, onEdit }: Props) {
                   {risk.sub_category && <p style={{ color: 'var(--muted-fg)' }}>Sub-Category: <strong className="text-slate-200 capitalize">{risk.sub_category}</strong></p>}
                   {risk.owner_dept && <p style={{ color: 'var(--muted-fg)' }}>Department: <strong className="text-slate-200 capitalize">{risk.owner_dept}</strong></p>}
                   {risk.owner_role && <p style={{ color: 'var(--muted-fg)' }}>Job Role: <strong className="text-slate-200 capitalize">{risk.owner_role}</strong></p>}
-                  {risk.target_residual_risk && <p style={{ color: 'var(--muted-fg)' }}>Target Risk: <strong className="text-slate-200 uppercase">{risk.target_residual_risk}</strong></p>}
+                  {risk.target_residual_risk && <p style={{ color: 'var(--muted-fg)' }}>Target Risk: <strong className="text-slate-200 uppercase">{levelLabel(risk.target_residual_risk)}</strong></p>}
                   {risk.implementation_date && <p style={{ color: 'var(--muted-fg)' }}>Impl. Date: <strong className="text-slate-200">{risk.implementation_date}</strong></p>}
                 </div>
 
-                {risk.confidentiality !== undefined && risk.confidentiality > 0 && (
-                  <div className="mt-2.5 pt-2.5 border-t grid grid-cols-3 gap-2" style={{ borderColor: 'var(--border)' }}>
-                    <div className="text-center p-1.5 rounded bg-black/20 border border-white/5">
-                      <p className="text-[8px] text-slate-400 uppercase">Confidentiality</p>
-                      <p className="font-bold text-slate-250 mt-0.5">{risk.confidentiality}/5</p>
-                    </div>
-                    <div className="text-center p-1.5 rounded bg-black/20 border border-white/5">
-                      <p className="text-[8px] text-slate-400 uppercase">Integrity</p>
-                      <p className="font-bold text-slate-250 mt-0.5">{risk.integrity}/5</p>
-                    </div>
-                    <div className="text-center p-1.5 rounded bg-black/20 border border-white/5">
-                      <p className="text-[8px] text-slate-400 uppercase">Availability</p>
-                      <p className="font-bold text-slate-250 mt-0.5">{risk.availability}/5</p>
-                    </div>
-                  </div>
-                )}
-
-                {risk.operational_impact !== undefined && risk.operational_impact > 0 && (
-                  <div className="grid grid-cols-2 gap-2 text-[10px] text-slate-400 pt-2 border-t" style={{ borderColor: 'var(--border)' }}>
-                    <p>Operational Impact: <strong className="text-slate-200">{risk.operational_impact}/5</strong></p>
-                    <p>Financial Loss Impact: <strong className="text-slate-200">{risk.financial_impact}/5</strong></p>
-                    <p>Reputation Damage: <strong className="text-slate-200">{risk.reputation_impact}/5</strong></p>
-                    <p>Compliance Impact: <strong className="text-slate-200">{risk.compliance_impact}/5</strong></p>
-                  </div>
-                )}
+                <div className="grid grid-cols-2 gap-2 text-[11px] pt-2 border-t" style={{ borderColor: 'var(--border)', color: 'var(--muted-fg)' }}>
+                  {IMPACT_DOMAINS.map(d => (
+                    <p key={d.key}>{d.label}: <strong style={{ color: 'var(--foreground)' }}>{impacts[d.key] ? `${impacts[d.key]}/5` : '—'}</strong></p>
+                  ))}
+                </div>
+                <OverallImpact impacts={Object.values(impacts).some(Boolean) ? impacts : { overall: risk.impact }} />
 
                 {/* Control Assessment Details */}
                 {(risk.control_design_compliance !== undefined || risk.control_effectiveness) && (
@@ -206,7 +191,7 @@ export function RiskDetailSheet({ risk, onClose, onUpdate, onEdit }: Props) {
                     </div>
                     <div className="flex justify-between items-center text-[10px] text-slate-400">
                       <span>Effectiveness: <strong className="text-sky-400 capitalize">{risk.control_effectiveness ?? '—'}</strong></span>
-                      <span>Target Residual: <strong className="text-sky-400 uppercase">{risk.target_residual_risk ?? 'low'}</strong></span>
+                      <span>Target Residual: <strong className="text-sky-400 uppercase">{levelLabel(risk.target_residual_risk ?? 'low')}</strong></span>
                     </div>
                   </div>
                 )}
@@ -240,7 +225,7 @@ export function RiskDetailSheet({ risk, onClose, onUpdate, onEdit }: Props) {
                 <p className="text-xs font-semibold text-sky-400">Risk Summary</p>
               </div>
               <p className="text-xs leading-relaxed" style={{ color: 'var(--muted-fg)' }}>
-                This {risk.level} severity {risk.category} risk has a composite score of {score}/25.
+                This {levelLabel(risk.level).toLowerCase()} severity {categoryLabel(risk.category).toLowerCase()} risk has a composite score of {score}/25.
                 {score >= 16 ? ' Immediate executive attention and remediation is required.' :
                   score >= 9 ? ' This risk requires prompt action within the next 30 days.' :
                   ' This risk should be tracked and reviewed in the next quarterly cycle.'}

@@ -75,7 +75,7 @@ export function RcsaDropdown({ label, value, options, onChange }: Props) {
                 <p className="text-[11px] font-bold" style={{ color: isActive ? 'var(--foreground)' : 'var(--foreground)' }}>
                   <span className="text-sky-400">{o.value}</span> — {o.label}
                 </p>
-                <p className="text-[10px] text-slate-500 leading-snug mt-0.5">{o.desc}</p>
+                <p className="text-[10px] text-slate-500 leading-snug mt-0.5 whitespace-pre-line">{o.desc}</p>
               </button>
             )
           })}

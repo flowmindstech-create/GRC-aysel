@@ -6,6 +6,7 @@ import { motion } from 'framer-motion'
 import { dbExt } from '@/lib/db-extensions'
 import type { AuditFindingWorkflow, AuditFindingWorkflowStep, ControlFramework } from '@/types'
 import { cn } from '@/lib/utils'
+import { levelLabel } from '@/lib/labels'
 import {
   CheckCircle2, Circle, CircleDot, ArrowLeft,
   AlertTriangle, ChevronRight, Save, GitBranch,
@@ -113,7 +114,7 @@ function StepPanel({ wf, onChange }: { wf: AuditFindingWorkflow; onChange: (p: P
   if (step === 'registration') return (
     <div className="space-y-4">
       <InfoRow label="Finding" value={wf.finding_title ?? '—'} />
-      {wf.finding_severity && <InfoRow label="Severity" value={wf.finding_severity} />}
+      {wf.finding_severity && <InfoRow label="Severity" value={levelLabel(wf.finding_severity)} />}
       {wf.finding_recommendation && <InfoRow label="Recommendation" value={wf.finding_recommendation} />}
       <p className="text-xs px-3 py-2 rounded-lg" style={{ background: 'rgba(14,165,233,0.08)', color: 'var(--brand-500)' }}>
         Review the finding details and advance to Classification.
@@ -144,7 +145,7 @@ function StepPanel({ wf, onChange }: { wf: AuditFindingWorkflow; onChange: (p: P
                   color: wf.priority === p ? colors[p] : 'var(--muted-fg)',
                 }}
               >
-                {p}
+                {levelLabel(p)}
               </button>
             )
           })}
@@ -233,7 +234,7 @@ function StepPanel({ wf, onChange }: { wf: AuditFindingWorkflow; onChange: (p: P
       <div>
         <label className="block text-xs font-medium mb-1.5" style={{ color: 'var(--muted-fg)' }}>Affected Frameworks</label>
         <div className="flex flex-wrap gap-2">
-          {(['iso27001','soc2','gdpr','pci_dss'] as ControlFramework[]).map(fw => {
+          {(['iso27001','pci_dss'] as ControlFramework[]).map(fw => {
             const active = (wf.compliance_frameworks_affected ?? []).includes(fw)
             return (
               <button key={fw}
@@ -477,7 +478,7 @@ export function FindingWorkflowStepper({ id }: { id: string }) {
               {draft.finding_severity && (
                 <span className="ml-2 capitalize px-1.5 py-0.5 rounded text-[10px] font-medium"
                   style={{ background: 'rgba(234,88,12,0.1)', color: '#ea580c' }}>
-                  {draft.finding_severity}
+                  {levelLabel(draft.finding_severity)}
                 </span>
               )}
             </p>
