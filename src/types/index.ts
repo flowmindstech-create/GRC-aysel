@@ -425,7 +425,9 @@ export interface Vendor {
   org_id: string
   name: string
   category: VendorCategory
-  risk_score: number    // 0-100
+  risk_score: number    // likelihood × overall impact (1-25) once likelihood is set; older rows hold a 0-100 score
+  likelihood?: number   // 1-5 — empty until assessed with the risk matrix
+  impacts?: Record<string, number> // IMPACT_DOMAINS key → 1-5
   contract_renewal?: string
   contact_email?: string
   contact_name?: string

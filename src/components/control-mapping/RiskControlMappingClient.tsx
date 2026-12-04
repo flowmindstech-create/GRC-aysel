@@ -104,7 +104,7 @@ export function RiskControlMappingClient() {
         <div className="flex flex-wrap items-center gap-1 p-1 rounded-xl" style={{ background: 'var(--card)', border: '1px solid var(--border)' }}>
           {([
             { key: 'list', label: 'List', icon: List },
-            { key: 'matrix', label: 'Matris', icon: Grid3x3 },
+            { key: 'matrix', label: 'Matrix', icon: Grid3x3 },
           ] as const).map(v => (
             <button key={v.key} onClick={() => setViewMode(v.key)}
               className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all"

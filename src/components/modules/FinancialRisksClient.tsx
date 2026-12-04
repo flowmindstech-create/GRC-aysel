@@ -57,7 +57,7 @@ function FormDialog({ item, kind, onClose, onSave }: { item: FinancialRisk | nul
                   {['AZN','USD','EUR'].map(c => <option key={c} value={c}>{c}</option>)}</select></div>
             </div>
             <div className="grid grid-cols-2 gap-3">
-              <div><label className={labelCls} style={{ color: 'var(--muted-fg)' }}>Likelihood (1-5)</label>
+              <div><label className={labelCls} style={{ color: 'var(--muted-fg)' }}>Probability (1-5)</label>
                 <select value={likelihood} onChange={e => setLikelihood(Number(e.target.value))} className={`${fieldCls} cursor-pointer`} style={inputStyle}>{[1,2,3,4,5].map(n => <option key={n} value={n}>{n}</option>)}</select></div>
               <div><label className={labelCls} style={{ color: 'var(--muted-fg)' }}>Impact (1-5)</label>
                 <select value={impact} onChange={e => setImpact(Number(e.target.value))} className={`${fieldCls} cursor-pointer`} style={inputStyle}>{[1,2,3,4,5].map(n => <option key={n} value={n}>{n}</option>)}</select></div>
@@ -132,7 +132,7 @@ export function FinancialRisksClient() {
       </div>
       <div className="card overflow-hidden"><div className="overflow-x-auto"><table className="w-full">
         <thead><tr style={{ borderBottom: '1px solid var(--border)', background: 'var(--muted)' }}>
-          {['Code', 'Title', 'Exposure', 'Likelihood', 'Impact', 'Level', 'Owner', ''].map(h => (
+          {['Code', 'Title', 'Exposure', 'Probability', 'Impact', 'Level', 'Owner', ''].map(h => (
             <th key={h} className="text-left px-3 py-3 text-[11px] font-semibold uppercase tracking-wide whitespace-nowrap" style={{ color: 'var(--muted-fg)' }}>{h}</th>))}
         </tr></thead>
         <tbody>

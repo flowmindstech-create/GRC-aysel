@@ -441,7 +441,7 @@ export function RiskFormDialog({ risk, onClose, onSave }: Props) {
                   {/* Visual computation dashboard */}
                   <div className={cn('p-4 rounded-xl border flex items-center justify-between transition-colors', scoreColor)}>
                     <div>
-                      <p className="text-[10px] font-bold uppercase tracking-wider">Inherent Score (Likelihood × Final Impact)</p>
+                      <p className="text-[10px] font-bold uppercase tracking-wider">Inherent Score (Probability × Final Impact)</p>
                       <p className="text-xl font-black mt-0.5">{likelihood} × {computedImpact} = {likelihood * computedImpact}</p>
                     </div>
                     <div className="text-right">
@@ -476,11 +476,11 @@ export function RiskFormDialog({ risk, onClose, onSave }: Props) {
                     <OverallImpact impacts={Object.fromEntries(IMPACT_DOMAINS.map((d) => [d.key, watch(d.field as any)]))} />
                   </div>
 
-                  {/* 2. Likelihood / Probability */}
+                  {/* 2. Probability */}
                   <div className="space-y-3">
-                    <h4 className="text-[11px] font-bold text-sky-400 uppercase tracking-wide border-b pb-1" style={{ borderColor: 'var(--border)' }}>2. Likelihood</h4>
+                    <h4 className="text-[11px] font-bold text-sky-400 uppercase tracking-wide border-b pb-1" style={{ borderColor: 'var(--border)' }}>2. Probability</h4>
                     <RcsaDropdown
-                      label="Likelihood / Probability"
+                      label="Probability"
                       value={likelihood || 1}
                       options={LIKELIHOOD_OPTIONS}
                       onChange={(v) => setValue('likelihood', v)}
@@ -511,6 +511,7 @@ export function RiskFormDialog({ risk, onClose, onSave }: Props) {
                       <div>
                         <label className="block text-[10px] font-bold text-slate-400 mb-1.5">Target Residual Risk</label>
                         <select {...register('target_residual_risk')} className={inputClass} style={sty}>
+                          <option value="minimal">Minimal</option>
                           <option value="low">Low</option>
                           <option value="medium">Medium</option>
                           <option value="high">High</option>

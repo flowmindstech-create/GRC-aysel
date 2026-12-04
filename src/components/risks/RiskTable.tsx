@@ -32,7 +32,7 @@ const RISK_EXPORT_COLUMNS: ExportColumn<Risk>[] = [
   { key: 'category', label: 'Category', value: r => CATEGORY_LABELS[r.category as RiskCategory] ?? r.category },
   { key: 'status', label: 'Status', value: r => STATUS_LABELS[r.status] ?? r.status },
   { key: 'triggers', label: 'Trigger', value: r => triggerText(r) },
-  { key: 'likelihood', label: 'Likelihood', value: r => r.likelihood },
+  { key: 'likelihood', label: 'Probability', value: r => r.likelihood },
   { key: 'impact', label: 'Impact', value: r => r.impact },
   { key: 'inherent_score', label: 'Inherent Score', value: r => r.likelihood * r.impact },
   { key: 'level', label: 'Inherent Risk', value: r => levelLabel(r.level) },
@@ -231,7 +231,7 @@ export function RiskTable() {
           <table className="w-full">
             <thead>
               <tr style={{ borderBottom: '1px solid var(--border)', background: 'var(--muted)' }}>
-                {['Risk ID', 'Risk', 'Category', 'Status', 'Jira Issue', 'Treatment', 'Mitigation plan', 'Due', 'Trigger', 'Likelihood', 'Impact', 'Inherent Risk', 'Residual', 'Control activities', 'Degree', 'Owner structure', 'Owner', ''].map(h => (
+                {['Risk ID', 'Risk', 'Category', 'Status', 'Jira Issue', 'Treatment', 'Mitigation plan', 'Due', 'Trigger', 'Probability', 'Impact', 'Inherent Risk', 'Residual', 'Control activities', 'Degree', 'Owner structure', 'Owner', ''].map(h => (
                   <th key={h} className="text-left px-3 py-3 text-[11px] font-semibold uppercase tracking-wide whitespace-nowrap"
                     style={{ color: 'var(--muted-fg)' }}>
                     {h}

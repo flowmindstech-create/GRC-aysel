@@ -299,7 +299,7 @@ export function IncidentDetailSheet({ incident, onClose, onUpdate, onEdit }: Pro
                       </div>
                     </div>
 
-                    {/* Likelihood / Impact Details */}
+                    {/* Probability / Impact Details */}
                     <div className="p-4 rounded-xl border space-y-3" style={{ borderColor: 'var(--border)', background: 'var(--muted)/15' }}>
                       <div className="flex justify-between items-center">
                         <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Priority Assessment</p>
@@ -311,7 +311,7 @@ export function IncidentDetailSheet({ incident, onClose, onUpdate, onEdit }: Pro
                       </div>
                       <div className="grid grid-cols-2 gap-4 text-xs">
                         <div>
-                          <p className="text-[10px] text-slate-400">Likelihood (1-5)</p>
+                          <p className="text-[10px] text-slate-400">Probability (1-5)</p>
                           <p className="font-semibold mt-0.5">{incident.likelihood || 3} / 5</p>
                         </div>
                         <div>

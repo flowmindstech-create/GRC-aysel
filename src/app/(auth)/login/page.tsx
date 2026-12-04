@@ -122,7 +122,7 @@ export default function LoginPage() {
         <div className="grid grid-cols-3 gap-4">
           {[
             // Only verifiable product facts here — no invented stats or certifications.
-            { value: '5×5', label: 'Likelihood × impact scoring' },
+            { value: '5×5', label: 'Probability × impact scoring' },
             { value: 'RBAC', label: 'Role-based access' },
             { value: 'Full', label: 'Audit trail' },
           ].map(s => (

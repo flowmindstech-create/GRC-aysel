@@ -355,12 +355,12 @@ export function IncidentIntakeForm({ data, onChange }: Props) {
         )}
       </div>
 
-      {/* Likelihood & Impact */}
+      {/* Probability & Impact */}
       <p className="text-[11px] font-bold uppercase tracking-wide pt-1" style={{ color: 'var(--brand-500)' }}>
         Severity & Priority (Auto-Calculated)
       </p>
       <div className="grid grid-cols-2 gap-4">
-        <RcsaDropdown label="Likelihood (1-5)" value={likelihood}
+        <RcsaDropdown label="Probability (1-5)" value={likelihood}
           options={LIKELIHOOD_OPTIONS}
           onChange={v => onChange({ ...data, likelihood: v })} />
         <RcsaDropdown label="Impact (1-5)" value={impact}
@@ -381,7 +381,7 @@ export function IncidentIntakeForm({ data, onChange }: Props) {
         </span>
       </div>
       <p className="text-[10px] -mt-2" style={{ color: 'var(--muted-fg)' }}>
-        Severity and Priority are computed from the same 5×5 matrix (Likelihood × Impact) — the same methodology as the risk register.
+        Severity and Priority are computed from the same 5×5 matrix (Probability × Impact) — the same methodology as the risk register.
       </p>
 
       {/* Loss Effect — amount + currency only (free-text description removed: amount is enough) */}

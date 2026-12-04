@@ -1,7 +1,7 @@
 import type { RiskLevel, UserRole, RiskControlActivity, RiskTrigger } from '@/types'
 
-// Inherent Risk 5x5 Matrix (Likelihood: 1-5, Impact: 1-5)
-// Rows: Likelihood (1-5), Columns: Impact (1-5)
+// Inherent Risk 5x5 Matrix (Probability: 1-5, Impact: 1-5)
+// Rows: Probability (1-5), Columns: Impact (1-5)
 // Matches 'Risk metodologiyası' Row 035-039 from Excel policy
 const INHERENT_MATRIX: RiskLevel[][] = [
   // L1 (Nadir)

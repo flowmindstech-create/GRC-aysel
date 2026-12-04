@@ -204,7 +204,7 @@ function StepPanel({ item, onChange }: { item: GRCIntakeItem; onChange: (patch: 
   if (step === 'inherent_assessment') return (
     <div className="space-y-5">
       <RatingSlider
-        label="Inherent Likelihood"
+        label="Inherent Probability"
         value={item.inherent_likelihood ?? 3}
         onChange={v => onChange({ inherent_likelihood: v })}
       />
@@ -248,7 +248,7 @@ function StepPanel({ item, onChange }: { item: GRCIntakeItem; onChange: (patch: 
   if (step === 'residual_assessment') return (
     <div className="space-y-5">
       <RatingSlider
-        label="Residual Likelihood"
+        label="Residual Probability"
         value={item.residual_likelihood ?? 2}
         onChange={v => onChange({ residual_likelihood: v })}
       />

@@ -87,12 +87,12 @@ export function RiskDetailSheet({ risk, onClose, onUpdate, onEdit }: Props) {
               <p className="text-xs font-semibold mb-2" style={{ color: 'var(--muted-fg)' }}>RISK SCORE</p>
               <p className="text-4xl font-black" style={{ color: scoreColor }}>{score}</p>
               <p className="text-xs mt-1" style={{ color: 'var(--muted-fg)' }}>
-                Likelihood {risk.likelihood} × Impact {risk.impact}
+                Probability {risk.likelihood} × Impact {risk.impact}
               </p>
               <div className="flex justify-center gap-4 mt-3">
                 <div className="text-center">
                   <p className="text-lg font-bold" style={{ color: 'var(--foreground)' }}>{risk.likelihood}</p>
-                  <p className="text-[10px]" style={{ color: 'var(--muted-fg)' }}>Likelihood</p>
+                  <p className="text-[10px]" style={{ color: 'var(--muted-fg)' }}>Probability</p>
                 </div>
                 <div className="text-slate-300 dark:text-slate-600 text-xl self-center">×</div>
                 <div className="text-center">

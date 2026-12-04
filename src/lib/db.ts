@@ -602,8 +602,9 @@ export const db = {
       const supabase = createClient()
       const existed = await this._rowExists(supabase, 'vendors', sanitized.id)
       const { data, error } = await supabase.from('vendors').upsert(sanitized).select().single()
-      if (error) console.error('Supabase saveVendor error:', error)
-      if (!error && data) {
+      // Never fall back to localStorage here: a failed save must not look successful.
+      if (error) throw error
+      if (data) {
         await this.logActivity({ action: existed ? 'updated vendor profile' : 'added vendor', entity_type: 'vendor', entity_id: sanitized.id, entity_title: sanitized.name })
         return data as Vendor
       }

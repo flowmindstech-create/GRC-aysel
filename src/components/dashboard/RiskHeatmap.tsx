@@ -82,7 +82,7 @@ export function RiskHeatmap({ risks }: RiskHeatmapProps) {
               <div key={l} className="text-center text-[10px]" style={{ color: 'var(--muted-fg)' }}>{l}</div>
             ))}
           </div>
-          <p className="text-center text-[10px] mt-1" style={{ color: 'var(--muted-fg)' }}>Likelihood →</p>
+          <p className="text-center text-[10px] mt-1" style={{ color: 'var(--muted-fg)' }}>Probability →</p>
         </div>
       </div>
     </div>

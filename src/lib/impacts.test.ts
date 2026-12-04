@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { IMPACT_DOMAINS, normalizeImpacts, overallImpact, riskImpacts, inherentLevelWord } from './rcsa-methodology'
+import { IMPACT_DOMAINS, assessInherent, normalizeImpacts, overallImpact, riskImpacts, inherentLevelWord } from './rcsa-methodology'
 import { levelLabel } from './labels'
 
 describe('impact categories', () => {
@@ -20,6 +20,10 @@ describe('impact categories', () => {
   it('overall impact equals the highest category', () => {
     expect(overallImpact({ financial: 2, operational: 4, strategy: undefined })).toBe(4)
     expect(overallImpact({})).toBe(1)
+  })
+  it('scores vendors with the same matrix and max-impact rule as risks', () => {
+    expect(assessInherent(4, { financial: 5 })).toEqual({ impact: 5, score: 20, level: 'critical' })
+    expect(assessInherent(1, { financial: 5 }).level).toBe('medium')
   })
   it('shows the stored critical level as Very High', () => {
     expect(levelLabel('critical')).toBe('Very High')

@@ -143,7 +143,7 @@ function RiskFormDialog({ item, obligations, controls, processes, parties, onClo
             </div>
             <div>
               <div>
-                <label className={labelCls} style={{ color: 'var(--muted-fg)' }}>Likelihood (1-5)</label>
+                <label className={labelCls} style={{ color: 'var(--muted-fg)' }}>Probability (1-5)</label>
                 <select value={likelihood} onChange={e => setLikelihood(Number(e.target.value))} className={`${fieldCls} cursor-pointer`} style={inputStyle}>
                   {[1, 2, 3, 4, 5].map(n => <option key={n} value={n}>{n}</option>)}
                 </select>
@@ -262,7 +262,7 @@ export function ComplianceRiskClient() {
     { key: 'bureau_expectation', label: "Bureau's Expectation", value: r => r.bureau_expectation ?? '' },
     { key: 'party_expectation', label: "Interested Party's Expectation", value: r => r.party_expectation ?? '' },
     { key: 'process', label: 'Related Process', value: r => procById[r.process_id ?? '']?.name ?? '' },
-    { key: 'likelihood', label: 'Likelihood', value: r => r.likelihood ?? '' },
+    { key: 'likelihood', label: 'Probability', value: r => r.likelihood ?? '' },
     { key: 'impact', label: 'Overall Impact', value: r => r.impact ?? '' },
     { key: 'inherent_score', label: 'Inherent Risk', value: r => r.inherent_score ?? (r.likelihood && r.impact ? r.likelihood * r.impact : '') },
     { key: 'risk_trigger', label: 'Risk Trigger', value: r => r.risk_trigger ?? '' },
@@ -286,7 +286,7 @@ export function ComplianceRiskClient() {
 
       <div className="card overflow-hidden"><div className="overflow-x-auto"><table className="w-full">
         <thead><tr style={{ borderBottom: '1px solid var(--border)', background: 'var(--muted)' }}>
-          {['Code', 'Requirement', 'Risk Description', 'Interested Party', 'Party Type', "Bureau's Expectation", "Interested Party's Expectation", 'Related Process', 'Likelihood', 'Overall Impact', 'Inherent Risk', 'Risk Trigger', 'Related Control', 'Mitigation Plan', 'Treatment Plan', ''].map(h => (
+          {['Code', 'Requirement', 'Risk Description', 'Interested Party', 'Party Type', "Bureau's Expectation", "Interested Party's Expectation", 'Related Process', 'Probability', 'Overall Impact', 'Inherent Risk', 'Risk Trigger', 'Related Control', 'Mitigation Plan', 'Treatment Plan', ''].map(h => (
             <th key={h} className="text-left px-3 py-3 text-[11px] font-semibold uppercase tracking-wide whitespace-nowrap" style={{ color: 'var(--muted-fg)' }}>{h}</th>))}
         </tr></thead>
         <tbody>

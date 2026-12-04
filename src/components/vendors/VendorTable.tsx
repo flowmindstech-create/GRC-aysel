@@ -5,7 +5,11 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { MOCK_VENDORS } from '@/lib/seed-data'
 import { db } from '@/lib/db'
 import type { Vendor, VendorStatus, VendorCategory } from '@/types'
-import { VendorStatusBadge } from '@/components/shared/Badges'
+import { levelLabel } from '@/lib/labels'
+import { assessInherent, normalizeImpacts } from '@/lib/rcsa-methodology'
+import { ScoreChip } from '@/components/shared/ScoreChip'
+import { toast } from 'sonner'
+import { RiskLevelBadge, VendorStatusBadge } from '@/components/shared/Badges'
 import { PageHeader } from '@/components/shared/PageHeader'
 import { format, formatDistanceToNow, isPast } from 'date-fns'
 import {
@@ -20,7 +24,10 @@ import { usePermissions } from '@/hooks/usePermissions'
 const VENDOR_EXPORT_COLUMNS: ExportColumn<Vendor>[] = [
   { key: 'name', label: 'Vendor', value: v => v.name },
   { key: 'category', label: 'Category', value: v => v.category },
-  { key: 'risk_score', label: 'Risk Skoru', value: v => v.risk_score },
+  { key: 'likelihood', label: 'Probability', value: v => v.likelihood ?? '' },
+  { key: 'impact', label: 'Overall Impact', value: v => vendorRisk(v)?.impact ?? '' },
+  { key: 'risk_score', label: 'Inherent Score', value: v => vendorRisk(v)?.score ?? '' },
+  { key: 'level', label: 'Inherent Risk', value: v => levelLabel(vendorRisk(v)?.level) },
   { key: 'status', label: 'Status', value: v => v.status },
   { key: 'contact_name', label: 'Contact', value: v => v.contact_name ?? '' },
   { key: 'contact_email', label: 'Email', value: v => v.contact_email ?? '' },
@@ -28,21 +35,18 @@ const VENDOR_EXPORT_COLUMNS: ExportColumn<Vendor>[] = [
 ]
 import { VendorFormDialog } from './VendorFormDialog'
 
-function RiskScore({ score }: { score: number }) {
-  const color = score >= 70 ? '#ef4444' : score >= 40 ? '#f97316' : '#22c55e'
-  const bg    = score >= 70 ? '#ef444415' : score >= 40 ? '#f9731615' : '#22c55e15'
-  const width = `${score}%`
-  return (
-    <div className="flex items-center gap-2">
-      <div className="flex-1 h-1.5 rounded-full" style={{ background: 'var(--border)' }}>
-        <motion.div className="h-full rounded-full" style={{ background: color }}
-          initial={{ width: 0 }} animate={{ width }} transition={{ duration: 0.8, ease: 'easeOut' }} />
-      </div>
-      <span className="text-xs font-bold tabular-nums" style={{ color, background: bg, padding: '2px 6px', borderRadius: '99px' }}>
-        {score}
-      </span>
-    </div>
-  )
+// null until the vendor is scored with the risk matrix (older rows hold a 0-100 score)
+const vendorRisk = (v: Vendor) => v.likelihood == null ? null : assessInherent(v.likelihood, normalizeImpacts(v.impacts))
+const isHighRisk = (v: Vendor): boolean => ['high', 'critical'].includes(vendorRisk(v)?.level ?? '')
+const averageScore = (vendors: Vendor[]): number | string => {
+  const scores = vendors.flatMap(v => vendorRisk(v)?.score ?? [])
+  return scores.length ? Math.round(scores.reduce((sum, n) => sum + n, 0) / scores.length) : '—'
+}
+
+function VendorRisk({ vendor }: { vendor: Vendor }) {
+  const risk = vendorRisk(vendor)
+  if (!risk) return <span className="text-xs" style={{ color: 'var(--muted-fg)' }}>Not assessed</span>
+  return <div className="flex items-center gap-2"><ScoreChip score={risk.score} level={risk.level} /><RiskLevelBadge level={risk.level} /></div>
 }
 
 function getRandomAiSummary(vendorName: string) {
@@ -78,13 +82,24 @@ export function VendorTable() {
     const mst = statusFilter === 'all' || v.status === statusFilter
     const mc =
       cardFilter === 'all' ? true
-      : cardFilter === 'high_risk' ? v.risk_score >= 70
+      : cardFilter === 'high_risk' ? isHighRisk(v)
       : !!(v.contract_renewal && !isPast(new Date(v.contract_renewal)))
     return ms && mst && mc
   })
 
+  const saveOrNotify = async (vendor: Vendor): Promise<Vendor | null> => {
+    try {
+      return await db.saveVendor(vendor)
+    } catch (error: unknown) {
+      console.error('saveVendor failed:', error)
+      toast.error('Could not save the vendor. Please try again.')
+      return null
+    }
+  }
+
   const handleSave = async (vendor: Vendor) => {
-    const saved = await db.saveVendor(vendor)
+    const saved = await saveOrNotify(vendor)
+    if (!saved) return
     setVendors(prev => {
       const idx = prev.findIndex(v => v.id === saved.id)
       if (idx >= 0) {
@@ -103,8 +118,8 @@ export function VendorTable() {
       ...vendor,
       ai_summary: getRandomAiSummary(vendor.name)
     }
-    const saved = await db.saveVendor(updated)
-    setVendors(prev => prev.map(v => v.id === saved.id ? saved : v))
+    const saved = await saveOrNotify(updated)
+    if (saved) setVendors(prev => prev.map(v => v.id === saved.id ? saved : v))
     setLoadingAi(null)
   }
 
@@ -112,7 +127,7 @@ export function VendorTable() {
     <div>
       <PageHeader
         title="Vendor Risk Management"
-        subtitle={`${vendors.length} vendors · ${vendors.filter(v => v.risk_score >= 70).length} high risk`}
+        subtitle={`${vendors.length} vendors · ${vendors.filter(v => isHighRisk(v)).length} high / very high risk`}
         actions={
           <button onClick={() => setShowForm(true)}
             className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold text-white bg-sky-500 hover:bg-sky-600 shadow-lg shadow-sky-500/20">
@@ -125,8 +140,8 @@ export function VendorTable() {
       <div className="grid grid-cols-4 gap-4 mb-6">
         {([
           { label: 'Total Vendors', value: vendors.length, color: 'text-sky-400', filter: 'all' },
-          { label: 'High Risk (≥70)', value: vendors.filter(v => v.risk_score >= 70).length, color: 'text-red-500', filter: 'high_risk' },
-          { label: 'Avg Risk Score', value: vendors.length ? Math.round(vendors.reduce((s, v) => s + v.risk_score, 0) / vendors.length) : 0, color: 'text-orange-500', filter: 'all' },
+          { label: 'High / Very High Risk', value: vendors.filter(v => isHighRisk(v)).length, color: 'text-red-500', filter: 'high_risk' },
+          { label: 'Avg Risk Score (1-25)', value: averageScore(vendors), color: 'text-orange-500', filter: 'all' },
           { label: 'Renewals < 90d', value: vendors.filter(v => v.contract_renewal && !isPast(new Date(v.contract_renewal))).length, color: 'text-yellow-500', filter: 'renewals' },
         ] as const).map(s => {
           const active = cardFilter === s.filter && s.filter !== 'all'
@@ -200,8 +215,8 @@ export function VendorTable() {
 
                 {/* Risk score */}
                 <div className="w-40 shrink-0">
-                  <p className="text-[10px] font-semibold mb-1" style={{ color: 'var(--muted-fg)' }}>RISK SCORE</p>
-                  <RiskScore score={vendor.risk_score} />
+                  <p className="text-[10px] font-semibold mb-1" style={{ color: 'var(--muted-fg)' }}>Inherent Risk</p>
+                  <VendorRisk vendor={vendor} />
                 </div>
 
                 <ChevronDown className={cn('w-4 h-4 shrink-0 transition-transform', { 'rotate-180': expanded === vendor.id })}

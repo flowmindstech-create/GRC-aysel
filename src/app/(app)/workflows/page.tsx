@@ -50,7 +50,7 @@ interface StepInfo {
 const RISK_STEPS: StepInfo[] = [
   { id: 'identified', label: 'Risk Identified', desc: 'A new risk has been identified and is awaiting registration.', phase: 'init' },
   { id: 'registered', label: 'Registration', desc: 'The risk details, owner, department, and category are documented.', phase: 'init' },
-  { id: 'assessed_inherent', label: 'Inherent Assessment', desc: 'Inherent Likelihood and CIA/Impact domains are evaluated to calculate inherent risk.', phase: 'assess' },
+  { id: 'assessed_inherent', label: 'Inherent Assessment', desc: 'Inherent Probability and CIA/Impact domains are evaluated to calculate inherent risk.', phase: 'assess' },
   { id: 'control_mapped', label: 'Control Mapping', desc: 'Applicable compliance controls from frameworks are mapped to mitigate the risk.', phase: 'assess' },
   { id: 'control_assessed', label: 'Control Effectiveness', desc: 'The Design and Implementation ratings of mapped controls are assessed.', phase: 'assess' },
   { id: 'assessed_residual', label: 'Residual Assessment', desc: 'Residual risk rating is computed based on Inherent Level × Control Effectiveness.', phase: 'assess' },
@@ -111,7 +111,7 @@ export default function WorkflowsPage() {
   const [resLikelihood, setResLikelihood] = useState<number>(2)
   const [resImpact, setResImpact] = useState<number>(2)
   const [escalationAction, setEscalationAction] = useState<'mitigate' | 'accept' | 'transfer' | 'avoid'>('mitigate')
-  const [targetRisk, setTargetRisk] = useState<'low' | 'medium' | 'high' | 'critical'>('low')
+  const [targetRisk, setTargetRisk] = useState<'minimal' | 'low' | 'medium' | 'high' | 'critical'>('low')
 
   // Form states for Intake Creation
   const [showCreateIntake, setShowCreateIntake] = useState(false)
@@ -682,7 +682,7 @@ export default function WorkflowsPage() {
                         <div className="space-y-4">
                           <div className="space-y-2">
                             <label className="text-xs font-bold text-slate-400 flex justify-between">
-                              <span>Likelihood/Probability: {inhLikelihood}</span>
+                              <span>Probability: {inhLikelihood}</span>
                             </label>
                             <input
                               type="range" min="1" max="5" value={inhLikelihood}
@@ -976,6 +976,7 @@ export default function WorkflowsPage() {
                                   onChange={(e) => setTargetRisk(e.target.value as any)}
                                   className="px-2.5 py-1.5 rounded-lg bg-slate-900 border border-white/10 text-xs font-semibold outline-none text-white cursor-pointer"
                                 >
+                                  <option value="minimal">Minimal</option>
                                   <option value="low">Low</option>
                                   <option value="medium">Medium</option>
                                   <option value="high">High</option>
@@ -1127,7 +1128,7 @@ export default function WorkflowsPage() {
                           <p className="text-xs text-slate-300 font-semibold">Slide to configure reassessed residual ratings:</p>
                           <div className="space-y-2">
                             <label className="text-xs font-bold text-slate-400 flex justify-between">
-                              <span>Reassessed Likelihood: {resLikelihood}</span>
+                              <span>Reassessed Probability: {resLikelihood}</span>
                             </label>
                             <input
                               type="range" min="1" max="5" value={resLikelihood}

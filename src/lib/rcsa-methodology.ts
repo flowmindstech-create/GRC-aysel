@@ -110,7 +110,7 @@ export const IMPACT_DOMAINS: ImpactDomain[] = [
   },
 ]
 
-// ── Likelihood / Probability (Excel "3-Ehtimal")
+// ── Probability (Excel "3-Ehtimal")
 export const LIKELIHOOD_OPTIONS: ScaleOption[] = [
   { value: 1, label: 'Rare (<5%)', desc: '<5% · Hadisələr 10+ ildən uzun aralıqda baş verir' },
   { value: 2, label: 'Unlikely (5%-10%)', desc: '5%-10% · 61 aydan-10 ildən bir baş verməsi ehtimal olunur' },
@@ -219,6 +219,7 @@ export const TREATMENT_OPTIONS: TreatmentOption[] = [
 // ── Level wording: inherent (natural risk) vs residual (Excel differs!)
 import type { RiskLevel } from '@/types'
 import { levelLabel } from '@/lib/labels'
+import { applyMaxImpactRule, calculateInherentLevel } from '@/lib/rcsa'
 export function inherentLevelWord(l: RiskLevel): string { return levelLabel(l) }
 export function residualLevelWord(l: RiskLevel): string { return levelLabel(l) }
 
@@ -241,6 +242,12 @@ export function normalizeImpacts(impacts?: Record<string, number> | null): Recor
   const { hse, business_process, ...rest } = impacts ?? {}
   const operational = rest.operational ?? operationalFrom(undefined, hse, business_process)
   return operational ? { ...rest, operational } : rest
+}
+
+/** Inherent score and level from the risk matrix, as in the Risk Register. */
+export function assessInherent(likelihood: number, impacts: ImpactValues): { impact: number; score: number; level: RiskLevel } {
+  const impact = overallImpact(impacts)
+  return { impact, score: likelihood * impact, level: applyMaxImpactRule(calculateInherentLevel(likelihood, impact), impact) }
 }
 
 /** Overall impact = the highest impact category (1 when nothing is set). */

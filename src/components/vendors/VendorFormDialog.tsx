@@ -1,5 +1,6 @@
 'use client'
 
+import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
@@ -7,11 +8,14 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { X } from 'lucide-react'
 import type { Vendor, VendorCategory, VendorStatus } from '@/types'
 import { cn } from '@/lib/utils'
+import { IMPACT_DOMAINS, LIKELIHOOD_OPTIONS, assessInherent, inherentLevelWord, normalizeImpacts } from '@/lib/rcsa-methodology'
+import { RcsaDropdown } from '@/components/risks/RcsaDropdown'
+import { OverallImpact } from '@/components/risks/OverallImpact'
+import { ScoreChip } from '@/components/shared/ScoreChip'
 
 const schema = z.object({
   name: z.string().min(2, 'Vendor name is required'),
   category: z.enum(['cloud_services', 'software', 'hardware', 'professional_services', 'logistics', 'financial', 'other']),
-  risk_score: z.number().min(0).max(100),
   contract_renewal: z.string().optional(),
   contact_email: z.string().email('Invalid email').optional().or(z.literal('')),
   contact_name: z.string().optional(),
@@ -30,13 +34,12 @@ interface Props {
 export function VendorFormDialog({ vendor, onClose, onSave }: Props) {
   const isEdit = !!vendor
 
-  const { register, handleSubmit, watch, formState: { errors } } = useForm<FormValues>({
+  const { register, handleSubmit, formState: { errors } } = useForm<FormValues>({
     resolver: zodResolver(schema),
     defaultValues: vendor
       ? {
           name: vendor.name,
           category: vendor.category,
-          risk_score: vendor.risk_score,
           contract_renewal: vendor.contract_renewal ?? '',
           contact_email: vendor.contact_email ?? '',
           contact_name: vendor.contact_name ?? '',
@@ -44,20 +47,26 @@ export function VendorFormDialog({ vendor, onClose, onSave }: Props) {
           ai_summary: vendor.ai_summary ?? '',
         }
       : {
-          risk_score: 50,
           status: 'active',
           category: 'software',
         },
   })
 
-  const riskScore = watch('risk_score')
+  const [likelihood, setLikelihood] = useState(vendor?.likelihood ?? 2)
+  const [impacts, setImpacts] = useState<Record<string, number>>(normalizeImpacts(vendor?.impacts))
+  // An older vendor stays unassessed until someone actually scores it
+  const [isAssessed, setIsAssessed] = useState(!vendor || vendor.likelihood != null)
+  const assessment = assessInherent(likelihood, impacts)
 
   const onSubmit = (values: FormValues) => {
     const saved: Vendor = {
       id: vendor?.id ?? `v-${Date.now()}`,
       org_id: 'org1',
       ...values,
-      ai_summary: values.ai_summary || `${values.name} displays a ${riskScore >= 70 ? 'high' : riskScore >= 40 ? 'medium' : 'low'} risk profile. Proper review cycle recommended.`,
+      contract_renewal: values.contract_renewal || undefined,
+      risk_score: isAssessed ? assessment.score : (vendor?.risk_score ?? 0),
+      ...(isAssessed ? { likelihood, impacts } : {}),
+      ai_summary: values.ai_summary || (isAssessed ? `${values.name} displays a ${inherentLevelWord(assessment.level).toLowerCase()} risk profile. Proper review cycle recommended.` : undefined),
       created_at: vendor?.created_at ?? new Date().toISOString(),
     }
     onSave(saved)
@@ -110,7 +119,7 @@ export function VendorFormDialog({ vendor, onClose, onSave }: Props) {
                 <select {...register('category')} className={inputClass}
                   style={{ background: 'var(--muted)', borderColor: 'var(--border)', color: 'var(--foreground)' }}>
                   {['cloud_services', 'software', 'hardware', 'professional_services', 'logistics', 'financial', 'other'].map(c => (
-                    <option key={c} value={c}>{c.replace('_',' ')}</option>
+                    <option key={c} value={c}>{c.replace('_', ' ')}</option>
                   ))}
                 </select>
               </div>
@@ -125,17 +134,29 @@ export function VendorFormDialog({ vendor, onClose, onSave }: Props) {
               </div>
             </div>
 
-            {/* Risk Score */}
-            <div className="p-4 rounded-xl border" style={{ background: 'var(--muted)', borderColor: 'var(--border)' }}>
-              <div className="flex items-center justify-between mb-2">
-                <span className="text-xs font-semibold" style={{ color: 'var(--foreground)' }}>Risk Score Matrix (0-100)</span>
-                <span className="text-sm font-bold"
-                  style={{ color: riskScore >= 70 ? '#ef4444' : riskScore >= 40 ? '#f97316' : '#22c55e' }}>
-                  {riskScore}
-                </span>
+            {/* Risk matrix — same assessment as the Risk Register */}
+            <div className="space-y-3">
+              <p className="text-xs font-semibold" style={{ color: 'var(--foreground)' }}>Risk Assessment Matrix</p>
+              {isAssessed ? (
+                <div className="flex items-center gap-3 p-3 rounded-xl" style={{ background: 'var(--muted)' }}>
+                  <ScoreChip score={assessment.score} level={assessment.level} />
+                  <div>
+                    <p className="text-xs font-semibold" style={{ color: 'var(--foreground)' }}>Inherent Risk: {inherentLevelWord(assessment.level)}</p>
+                    <p className="text-[10px]" style={{ color: 'var(--muted-fg)' }}>Probability {likelihood} × Overall Impact {assessment.impact} = {assessment.score}</p>
+                  </div>
+                </div>
+              ) : (
+                <p className="text-[11px]" style={{ color: 'var(--muted-fg)' }}>Not assessed with the risk matrix yet. Choose the likelihood or an impact to start.</p>
+              )}
+              <RcsaDropdown label="Probability" value={likelihood} options={LIKELIHOOD_OPTIONS}
+                onChange={v => { setLikelihood(v); setIsAssessed(true) }} />
+              <div className="grid grid-cols-2 gap-3">
+                {IMPACT_DOMAINS.map(d => (
+                  <RcsaDropdown key={d.key} label={d.group ? `${d.group} · ${d.label}` : d.label} value={impacts[d.key] ?? 1} options={d.options}
+                    onChange={v => { setImpacts(prev => ({ ...prev, [d.key]: v })); setIsAssessed(true) }} />
+                ))}
               </div>
-              <input type="range" min={0} max={100} {...register('risk_score', { valueAsNumber: true })}
-                className="w-full accent-sky-500" />
+              {isAssessed && <OverallImpact impacts={impacts} />}
             </div>
 
             {/* Row: Contact Name + Contact Email */}
