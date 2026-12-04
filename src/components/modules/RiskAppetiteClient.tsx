@@ -189,7 +189,8 @@ export function RiskAppetiteClient() {
     }
     const [a] = await Promise.all([db.getRiskAppetite()])
     setItems(a)
-    setKris(k)
+    // kri_items Monitoring-in KRI reyestri ilə ortaqdır — RAS cədvəlində yalnız RAS göstəriciləri
+    setKris(k.filter(x => x.kri_id?.startsWith('RAS-')))
     setLoading(false)
   }
   useEffect(() => { reload() }, [])
