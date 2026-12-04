@@ -225,8 +225,8 @@ export const dbExt = {
         related_risk_id: sanitized.related_risk_id || null
       }
       const { data, error } = await createClient().from('kri_items').upsert(payload).select().single()
-      if (error) console.error('Supabase saveKRIItem error:', error)
-      if (!error && data) return data as KRIItem
+      if (error) throw new Error(error.message)
+      return data as KRIItem
     }
     const all = getLocal<KRIItem[]>('kri_items', [])
     const next = sanitized

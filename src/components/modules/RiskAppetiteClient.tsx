@@ -138,6 +138,37 @@ function FormDialog({ item, onClose, onSave }: { item: AppetiteEntry | null; onC
   )
 }
 
+function NoteCell({ kri, onSaved }: { kri: KRIItem; onSaved: () => void }) {
+  const [editing, setEditing] = useState(false)
+  const [text, setText] = useState(kri.note ?? '')
+  const [saving, setSaving] = useState(false)
+  async function save() {
+    setSaving(true)
+    try {
+      await dbExt.saveKRIItem({ ...kri, note: text.trim() })
+      setEditing(false); onSaved(); toast.success('Note saved')
+    } catch (e) {
+      toast.error('Note not saved: ' + (e instanceof Error ? e.message : 'unknown error'))
+    } finally { setSaving(false) }
+  }
+  if (!editing) return (
+    <button type="button" onClick={() => { setText(kri.note ?? ''); setEditing(true) }} title="Edit note"
+      className="text-left w-full rounded-md px-1 -mx-1 hover:bg-black/5 dark:hover:bg-white/5">
+      <span className="text-[11px] line-clamp-4" style={{ color: 'var(--muted-fg)' }}>{kri.note || '+ Add note'}</span>
+    </button>
+  )
+  return (
+    <div className="space-y-1">
+      <textarea autoFocus rows={4} value={text} onChange={e => setText(e.target.value)} aria-label="Note"
+        className="w-full text-[11px] rounded-md p-1.5 outline-none" style={{ background: 'var(--background)', border: '1px solid var(--border)', color: 'var(--foreground)' }} />
+      <div className="flex gap-1">
+        <button type="button" onClick={save} disabled={saving} className="px-2 py-0.5 rounded text-[10px] font-semibold text-white disabled:opacity-50" style={{ background: 'var(--brand-500)' }}>{saving ? 'Saving…' : 'Save'}</button>
+        <button type="button" onClick={() => setEditing(false)} disabled={saving} className="px-2 py-0.5 rounded text-[10px]" style={{ color: 'var(--muted-fg)' }}>Cancel</button>
+      </div>
+    </div>
+  )
+}
+
 export function RiskAppetiteClient() {
   const [tab, setTab] = useState<'statements' | 'ras'>('statements')
   const [items, setItems] = useState<AppetiteEntry[]>([])
@@ -167,7 +198,7 @@ export function RiskAppetiteClient() {
   const filteredKris = kris.filter(k => !search || (k.name ?? '').toLowerCase().includes(search.toLowerCase()) || (k.risk_category ?? '').toLowerCase().includes(search.toLowerCase()))
   // Rüb başlıqları datadan gəlir — Q3/Q4 əlavə olunanda kod dəyişmir.
   const periods = Array.from(new Set(kris.flatMap(k => Object.keys(k.period_values ?? {})))).sort()
-  const leafCols = 7 + 3 + periods.length * 3 + 3
+  const leafCols = 3 + 2 + periods.length * 3 + 3
 
   async function handleSave(i: AppetiteEntry) {
     await db.saveRiskAppetite(i); setShowForm(false); setEditItem(null); reload(); toast.success(editItem ? 'Updated' : 'Created')
@@ -249,9 +280,9 @@ export function RiskAppetiteClient() {
               ayrı-ayrı aylıq xanalarla göstərən iki sıralı başlıq. */}
           <thead style={{ background: 'var(--muted)' }}>
             <tr style={{ borderBottom: '1px solid var(--border)' }}>
-              {['Risk Area', 'Indicator', 'Formula', 'Appetite', 'Appetite Statement', 'Frequency', 'Unit'].map(h => (
+              {['Risk Area', 'Indicator', 'Formula'].map(h => (
                 <th key={h} rowSpan={2} className={thCls} style={{ color: 'var(--muted-fg)' }}>{h}</th>))}
-              <th colSpan={3} className={`${thCls} text-center`} style={{ color: 'var(--muted-fg)' }}>Thresholds</th>
+              <th colSpan={2} className={`${thCls} text-center`} style={{ color: 'var(--muted-fg)' }}>Thresholds</th>
               {periods.map(p => (
                 <th key={p} colSpan={3} className={`${thCls} text-center`} style={{ color: 'var(--muted-fg)' }}>{p}</th>))}
               {['Risk Owner', 'Data Source', 'Note'].map(h => (
@@ -260,7 +291,6 @@ export function RiskAppetiteClient() {
             <tr style={{ borderBottom: '1px solid var(--border)' }}>
               <th className={thCls} style={{ color: '#059669' }}>Green</th>
               <th className={thCls} style={{ color: '#d97706' }}>Amber</th>
-              <th className={thCls} style={{ color: '#e11d48' }}>Red</th>
               {periods.flatMap(p => MONTHS.map(mo => (
                 <th key={`${p}-${mo}`} className={thCls} style={{ color: 'var(--muted-fg)' }}>{mo}</th>)))}
             </tr>
@@ -274,13 +304,8 @@ export function RiskAppetiteClient() {
                 <td className="px-3 py-3.5 min-w-[170px] max-w-[230px]"><span className="text-sm font-medium block" style={{ color: 'var(--foreground)' }}>{k.name}</span>
                   <span className="text-[10px] font-mono" style={{ color: 'var(--brand-500)' }}>{k.kri_id}</span></td>
                 <td className="px-3 py-3.5 max-w-[240px]"><span className="text-[11px] line-clamp-3" style={{ color: 'var(--muted-fg)' }}>{k.formula ?? '—'}</span></td>
-                <td className="px-3 py-3.5"><span className="text-xs whitespace-nowrap" style={{ color: 'var(--foreground)' }}>{k.appetite_limit ?? '—'}</span></td>
-                <td className="px-3 py-3.5 max-w-[300px]"><span className="text-[11px] line-clamp-4" style={{ color: 'var(--muted-fg)' }}>{k.description ?? '—'}</span></td>
-                <td className="px-3 py-3.5"><span className="text-[11px] capitalize whitespace-nowrap" style={{ color: 'var(--muted-fg)' }}>{k.frequency ?? '—'}</span></td>
-                <td className="px-3 py-3.5"><span className="text-xs whitespace-nowrap" style={{ color: 'var(--muted-fg)' }}>{k.unit ?? '—'}</span></td>
                 <td className="px-3 py-3.5"><span className="text-[11px] whitespace-nowrap" style={{ color: '#059669' }}>{k.threshold_green ?? '—'}</span></td>
                 <td className="px-3 py-3.5"><span className="text-[11px] whitespace-nowrap" style={{ color: '#d97706' }}>{k.threshold_amber ?? '—'}</span></td>
-                <td className="px-3 py-3.5"><span className="text-[11px] whitespace-nowrap" style={{ color: '#e11d48' }}>{k.threshold_red ?? '—'}</span></td>
                 {periods.flatMap(p => {
                   const vals = k.period_values?.[p] ?? [null, null, null]
                   return [0, 1, 2].map(idx => (
@@ -290,7 +315,7 @@ export function RiskAppetiteClient() {
                 })}
                 <td className="px-3 py-3.5 max-w-[170px]"><span className="text-[11px]" style={{ color: 'var(--muted-fg)' }}>{k.risk_owner ?? '—'}</span></td>
                 <td className="px-3 py-3.5 max-w-[150px]"><span className="text-[11px]" style={{ color: 'var(--muted-fg)' }}>{k.data_source ?? '—'}</span></td>
-                <td className="px-3 py-3.5 max-w-[240px]"><span className="text-[11px] line-clamp-4" style={{ color: 'var(--muted-fg)' }}>{k.note ?? '—'}</span></td>
+                <td className="px-3 py-3.5 min-w-[200px] max-w-[260px]"><NoteCell kri={k} onSaved={reload} /></td>
               </motion.tr>
             ))}
           </tbody>
